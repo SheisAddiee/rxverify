@@ -41,12 +41,8 @@ function sides(check: Check, pack: PackFields, record: Product | null): [string 
       return [pack.nrn || null, record?.nrn ?? "Not listed"];
     case "name":
       return [pack.productName || null, record?.name ?? null];
-    case "manufacturer": {
-      const reg = [record?.manufacturer, record?.applicant !== record?.manufacturer ? record?.applicant : null]
-        .filter(Boolean)
-        .join(" / ");
-      return [pack.manufacturer || null, reg || null];
-    }
+    case "manufacturer":
+      return [pack.manufacturer || null, record?.manufacturer ?? record?.applicant ?? null];
     default:
       return null;
   }
@@ -59,7 +55,7 @@ function Row({ check, pack, record }: { check: Check; pack: PackFields; record: 
       <Mark result={check.result} />
       <div className="min-w-0 flex-1">
         <p className="font-bold">{check.label}</p>
-        {pair && check.result !== "skip" && (
+        {pair && (check.result !== "skip" || pair[1]) && (
           <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm">
             <dt className="text-ink-soft">Pack</dt>
             <dd className={`break-words ${check.id === "number" ? "nrn" : ""}`}>{pair[0] ?? "Not given"}</dd>
@@ -75,6 +71,14 @@ function Row({ check, pack, record }: { check: Check; pack: PackFields; record: 
 
 function RecordDetails({ record }: { record: Product }) {
   const rows: Array<[string, string | null]> = [
+    ["Product", record.name],
+    ["Manufacturer", record.manufacturer],
+    [
+      "Applicant",
+      record.applicant && record.applicant.toLowerCase() !== record.manufacturer?.toLowerCase()
+        ? record.applicant
+        : null,
+    ],
     ["Active ingredients", record.ingredients.join(", ") || null],
     ["Strength", record.strength],
     ["Form", record.dosageForm],

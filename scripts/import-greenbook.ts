@@ -152,7 +152,8 @@ function main() {
 
   const target = process.env.GREENBOOK_OUT ?? path.join(process.cwd(), "data", "greenbook.json");
   mkdirSync(path.dirname(target), { recursive: true });
-  writeFileSync(target, JSON.stringify(out));
+writeFileSync(target, JSON.stringify(out, null, 2) + "\n");
+
 
   const active = unique.filter((p) => p.status === "Active").length;
   console.log(`Read ${rows.length} rows, skipped ${skipped} without a number or name.`);

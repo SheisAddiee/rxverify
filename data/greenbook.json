@@ -1,0 +1,975 @@
+{
+  "meta": {
+    "source": "NAFDAC Greenbook (greenbook.nafdac.gov.ng), via Apify export",
+    "fetchedAt": "2026-12-14T12:58:37.082Z",
+    "importedAt": "2026-12-14T13:07:32.994Z",
+    "count": 50
+  },
+  "products": [
+    {
+      "nrn": "04-0519",
+      "key": "040519",
+      "name": "Ventolin 100 mcg Inhaler",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Fensyl MHP Consulting Limited",
+      "manufacturer": "Glaxo Wellcome Production",
+      "manufacturerCountry": "FRANCE",
+      "ingredients": [
+        "Salbutamol (Salbutamol Sulfate)"
+      ],
+      "dosageForm": "Pressurised inhalation",
+      "strength": "100 mcg",
+      "packSize": "1 x 200 Metered Doses",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12739"
+    },
+    {
+      "nrn": "A11-100163",
+      "key": "A11100163",
+      "name": "Terad Caplets",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Afrab-Chem Limited",
+      "manufacturer": "Afrab-Chem Limited",
+      "manufacturerCountry": "NIGERIA",
+      "ingredients": [
+        "Vitamin D3 (Cholcalciferol)"
+      ],
+      "dosageForm": "Caplet",
+      "strength": "50,000 IU",
+      "packSize": "1 x 30's (in a plastic jar)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12974"
+    },
+    {
+      "nrn": "A11-101411",
+      "key": "A11101411",
+      "name": "Ultra CoQ10",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "United African Laboratories Ltd",
+      "manufacturer": "Ecomed Pharma Limited",
+      "manufacturerCountry": "NIGERIA",
+      "ingredients": [
+        "Coenzyme Q10",
+        "Vitamin E (Di-alpha tocopheryl acetate)"
+      ],
+      "dosageForm": "Capsule",
+      "strength": "200 mg; 20 mg",
+      "packSize": "100",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12789"
+    },
+    {
+      "nrn": "A11-101414",
+      "key": "A11101414",
+      "name": "Vixlan 20 ng Tablets",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Unicure Pharmaceuticals Limited",
+      "manufacturer": "Unicure Pharmaceuticals Limited",
+      "manufacturerCountry": "NIGERIA",
+      "ingredients": [
+        "Atorvastatin"
+      ],
+      "dosageForm": "Film coated tablet",
+      "strength": "20 mg",
+      "packSize": "2 x 10's (in OPA-Alu-PVC blisters)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12725"
+    },
+    {
+      "nrn": "A11-101418",
+      "key": "A11101418",
+      "name": "Trivonar",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Trinacx Pharmaceutical limited",
+      "manufacturer": "Trinacx Pharmaceutical limited",
+      "manufacturerCountry": "NIGERIA",
+      "ingredients": [
+        "Omeprazole"
+      ],
+      "dosageForm": "Capsule",
+      "strength": "20 mg",
+      "packSize": "1 x 10's (in Alu-PVC blister)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12823"
+    },
+    {
+      "nrn": "A11-101420",
+      "key": "A11101420",
+      "name": "Xaflam Diclofenac Potassium 50 mg",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Analife Healthcare Ltd",
+      "manufacturer": "Analife Healthcare Ltd",
+      "manufacturerCountry": "NIGERIA",
+      "ingredients": [
+        "Diclofenac Potassium"
+      ],
+      "dosageForm": "Tablet",
+      "strength": "50 mg",
+      "packSize": "10 x 10's (in Alu-Alu pack)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12675"
+    },
+    {
+      "nrn": "A11-101432",
+      "key": "A11101432",
+      "name": "Acigo Antacid Tablet",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Artemis Laboratories Ltd",
+      "manufacturer": "Artemis Laboratories Ltd",
+      "manufacturerCountry": "NIGERIA",
+      "ingredients": [
+        "Aluminium hydroxide",
+        "Magnesium trisilicate"
+      ],
+      "dosageForm": "Chewable tablet",
+      "strength": "120 mg; 250 mg",
+      "packSize": "12 x 8's (in PVC-Alu blisters)",
+      "approvedAt": "2026-11-24",
+      "expiresAt": "2031-11-23",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/13184"
+    },
+    {
+      "nrn": "A4-0289",
+      "key": "A40289",
+      "name": "Traflash 100 SR Tablets",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "NUGENIX PHARMACEUTICALS LIMITED",
+      "manufacturer": "Saga Lifesciences Limited",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Tramadol Hydrochloride"
+      ],
+      "dosageForm": "Prolonged-release tablet",
+      "strength": "100 mg",
+      "packSize": "10 x 10's (in Alu-Alu strips)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12920"
+    },
+    {
+      "nrn": "A4-0296",
+      "key": "A40296",
+      "name": "Traflash 50 Capsules",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "NUGENIX PHARMACEUTICALS LIMITED",
+      "manufacturer": "Saga Lifesciences Limited",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Tramadol Hydrochloride"
+      ],
+      "dosageForm": "Capsule",
+      "strength": "50 mg",
+      "packSize": "1 x 10's (in PVC-Alu blister)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12919"
+    },
+    {
+      "nrn": "A4-100135",
+      "key": "A4100135",
+      "name": "Voligesic Plus Gel",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "First J. Pocco Pharmacy Limited",
+      "manufacturer": "Scott-Edil Pharmacia Ltd",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Diclofenac Sodium (Diclofenac Diethylamine)",
+        "Methyl salicylate",
+        "Menthol",
+        "Linseed oil"
+      ],
+      "dosageForm": "Topical Gel",
+      "strength": "1.16%; 10%; 5%; 3%",
+      "packSize": "1 x 30 g (in Lami tube)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12723"
+    },
+    {
+      "nrn": "A4-102485",
+      "key": "A4102485",
+      "name": "Cefixime 200 mg Tablets",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Hommage International Services Limited",
+      "manufacturer": "Medico Remedies Pvt Ltd",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Cefixime (Cefixime Trihydrate)"
+      ],
+      "dosageForm": "Tablet",
+      "strength": "200 mg",
+      "packSize": "1 x 10's (in blister)",
+      "approvedAt": "2026-10-29",
+      "expiresAt": "2031-10-28",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12890"
+    },
+    {
+      "nrn": "A4-102585",
+      "key": "A4102585",
+      "name": "Tramadol Hyrdochloride 100 mg Capsule",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Goshen lifesciences Ltd",
+      "manufacturer": "Mancare Pharmaceuticals Pvt Ltd",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Tramadol Hydrochloride"
+      ],
+      "dosageForm": "Capsule",
+      "strength": "100 mg",
+      "packSize": "10 x 10's (in Alu-PVC blisters)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12779"
+    },
+    {
+      "nrn": "A4-102586",
+      "key": "A4102586",
+      "name": "Tramadol Hydrochloride 50 mg Capsule",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Goshen lifesciences Ltd",
+      "manufacturer": "Mancare Pharmaceuticals Pvt Ltd",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Tramadol Hydrochloride"
+      ],
+      "dosageForm": "Capsule",
+      "strength": "50 mg",
+      "packSize": "10 x 10's (in Alu-PVC blisters)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12830"
+    },
+    {
+      "nrn": "A4-102594",
+      "key": "A4102594",
+      "name": "Synalor 10 mg Tablets",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Synermed Nig Ltd",
+      "manufacturer": "Theon Pharmaceuticals Ltd",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Rosuvastatin (Rosuvastatin Calcium)"
+      ],
+      "dosageForm": "Tablet",
+      "strength": "10 mg",
+      "packSize": "3 x 10's (in Alu-Alu blisters)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/13099"
+    },
+    {
+      "nrn": "A4-102595",
+      "key": "A4102595",
+      "name": "Synalor 20 mg Tablets",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Synermed Nig Ltd",
+      "manufacturer": "Theon Pharmaceuticals Ltd",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Rosuvastatin (Rosuvastatin Calcium)"
+      ],
+      "dosageForm": "Tablet",
+      "strength": "20 mg",
+      "packSize": "3 x 10's (in Alu-Alu blisters)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/13098"
+    },
+    {
+      "nrn": "A4-102596",
+      "key": "A4102596",
+      "name": "Synzora Creams",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "ZORYA PHARMACEUTICALS NIGERIA LTD",
+      "manufacturer": "UNICOR PHARMATECH LLP",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Ketoconazole",
+        "Clobetasol propionate",
+        "Neomycin sulphate"
+      ],
+      "dosageForm": "Cream",
+      "strength": "10 mg; 0.25 mg; 5000 IU",
+      "packSize": "1 x 30 g (in Lami tube)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/13039"
+    },
+    {
+      "nrn": "A4-102604",
+      "key": "A4102604",
+      "name": "Theozee 250 mg Tablets",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Synermed Nig Ltd",
+      "manufacturer": "Theon Pharmaceuticals Ltd",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Azithromycin (Azithromycin Dihydrate)"
+      ],
+      "dosageForm": "Tablet",
+      "strength": "250 mg",
+      "packSize": "1 x 10's (in Alu-Alu blister)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12962"
+    },
+    {
+      "nrn": "A4-102605",
+      "key": "A4102605",
+      "name": "Telmisartan Tablets 40 mg",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Al-Samparda Pharmaceuticals Nigeria Limited",
+      "manufacturer": "Scott-Edil Pharmacia Ltd",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Telmisartan"
+      ],
+      "dosageForm": "Tablet",
+      "strength": "40 mg",
+      "packSize": "3 x 10's (in Alu-Alu blisters)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12984"
+    },
+    {
+      "nrn": "A4-102613",
+      "key": "A4102613",
+      "name": "Cefuroxime Axetil Tablets USP 500 mg",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Sonydons & Sons Pharmaceutical Nig Ltd",
+      "manufacturer": "Swiss Pharma Pvt. Ltd",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Cefuroxime (Cefuroxime Axetil)"
+      ],
+      "dosageForm": "Tablet",
+      "strength": "500 mg",
+      "packSize": "1 x 10's (in blister)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12897"
+    },
+    {
+      "nrn": "A4-102615",
+      "key": "A4102615",
+      "name": "Trypsin Chymotrypsin 50,000 Units Tablet",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Morehope Pharma Limited",
+      "manufacturer": "Flourish Pharma",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Trypsin",
+        "Chymotrypsin"
+      ],
+      "dosageForm": "Tablet",
+      "strength": "50,000 IU",
+      "packSize": "10 x 3 x 10's (in Alu-Alu strips)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12819"
+    },
+    {
+      "nrn": "A4-102620",
+      "key": "A4102620",
+      "name": "Swilexin Cream",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Swiss Pharma Nigeria Limited",
+      "manufacturer": "Yash Medicare Pvt. Ltd",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Clobetasol",
+        "Ketoconazole",
+        "Neomycin"
+      ],
+      "dosageForm": "Cream",
+      "strength": "0.25 mg; 10 mg; 5000 IU",
+      "packSize": "1 x 30 g (in Lami tube)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/13110"
+    },
+    {
+      "nrn": "A4-102621",
+      "key": "A4102621",
+      "name": "Dylonac Gel",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Venchura Pharmaceuticals Limited",
+      "manufacturer": "Health Care Formulations Pvt. Ltd",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Diclofenac Sodium (Diclofenac Diethylamine)",
+        "Methyl salicylate",
+        "Menthol",
+        "Linseed oil"
+      ],
+      "dosageForm": "Gel",
+      "strength": "1%; 10%; 5%; 3%",
+      "packSize": "1 x 30 g; 1 x 85 g",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12691"
+    },
+    {
+      "nrn": "A4-102624",
+      "key": "A4102624",
+      "name": "Trixena 500 mg Tablet",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Tri-Dot Pharma (Nigeria) Limited",
+      "manufacturer": "Medico Remedies Pvt Ltd",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Cefuroxime (Cefuroxime Axetil)"
+      ],
+      "dosageForm": "Tablet",
+      "strength": "500 mg",
+      "packSize": "1 x 10's (in blister)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12822"
+    },
+    {
+      "nrn": "A4-102628",
+      "key": "A4102628",
+      "name": "Telmisartan 40 Tablets",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Centcharly Pharma Ltd",
+      "manufacturer": "Sangharsh Lifecare Pvt Ltd",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Telmisartan"
+      ],
+      "dosageForm": "Tablet",
+      "strength": "40 mg",
+      "packSize": "3 x 10's (in Alu-Alu blisters)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12987"
+    },
+    {
+      "nrn": "A4-102630",
+      "key": "A4102630",
+      "name": "Timec Lisinopril 10 mg Tablets",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Great Timec Pharma Nigeria Limited",
+      "manufacturer": "AR Lifesciences",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Lisinopril"
+      ],
+      "dosageForm": "Tablet",
+      "strength": "10 mg",
+      "packSize": "2 x 14's (in blisters)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12955"
+    },
+    {
+      "nrn": "A4-102631",
+      "key": "A4102631",
+      "name": "Telmisartan 80 Tablets",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Centcharly Pharma Ltd",
+      "manufacturer": "Sangharsh Lifecare Pvt Ltd",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Telmisartan"
+      ],
+      "dosageForm": "Tablet",
+      "strength": "80 mg",
+      "packSize": "3 x 10's (in Alu-Alu blisters)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12985"
+    },
+    {
+      "nrn": "A4-102634",
+      "key": "A4102634",
+      "name": "Mamakozi 200 mg Capsules",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "St. Mama Nig Limited",
+      "manufacturer": "Alpa Laboratories Limited",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Celecoxib"
+      ],
+      "dosageForm": "Capsule",
+      "strength": "200 mg",
+      "packSize": "3 x 10's (in blisters)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12706"
+    },
+    {
+      "nrn": "A4-102642",
+      "key": "A4102642",
+      "name": "Neuroday Loratadine USP 10 mg Tablet",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Hugo Drugs Limited",
+      "manufacturer": "Health Care Formulations Pvt. Ltd",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Loratadine"
+      ],
+      "dosageForm": "Tablet",
+      "strength": "10 mg",
+      "packSize": "10 x 10's (in blisters)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12694"
+    },
+    {
+      "nrn": "A4-102646",
+      "key": "A4102646",
+      "name": "Telmisartan USP 80 mg Tablets",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Basic Pharmaceutical & Herbal Healthcare Limited",
+      "manufacturer": "Base Medico Private Limited",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Telmisartan"
+      ],
+      "dosageForm": "Tablet",
+      "strength": "80 mg",
+      "packSize": "3 x 10's (in Alu-Alu blisters)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12982"
+    },
+    {
+      "nrn": "A4-102648",
+      "key": "A4102648",
+      "name": "Telmisartan Tablets USP 40 mg",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Basic Pharmaceutical & Herbal Healthcare Limited",
+      "manufacturer": "Base Medico Private Limited",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Telmisartan"
+      ],
+      "dosageForm": "Tablet",
+      "strength": "40 mg",
+      "packSize": "3 x 10's (in Alu-Alu blisters)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12983"
+    },
+    {
+      "nrn": "A4-102666",
+      "key": "A4102666",
+      "name": "Timec Pregabalin 150 mg Capsules",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Great Timec Pharma Nigeria Limited",
+      "manufacturer": "AR Lifesciences",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Pregabalin"
+      ],
+      "dosageForm": "Capsule",
+      "strength": "150 mg",
+      "packSize": "1 x 14's (in Alu-PVC blister)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12954"
+    },
+    {
+      "nrn": "A4-102667",
+      "key": "A4102667",
+      "name": "Timec Pregabalin 750 mg Capsules",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Great Timec Pharma Nigeria Limited",
+      "manufacturer": "AR Lifesciences",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Pregabalin"
+      ],
+      "dosageForm": "Capsule",
+      "strength": "75 mg",
+      "packSize": "3 x 10's (in Alu-PVC blisters)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12952"
+    },
+    {
+      "nrn": "A4-102668",
+      "key": "A4102668",
+      "name": "Timec Pregabalin 300 mg Capsules",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Great Timec Pharma Nigeria Limited",
+      "manufacturer": "AR Lifesciences",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Pregabalin"
+      ],
+      "dosageForm": "Capsule",
+      "strength": "300 mg",
+      "packSize": "10 x 15's (in Alu-PVC blisters)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12953"
+    },
+    {
+      "nrn": "A4-5716",
+      "key": "A45716",
+      "name": "Cefuroxime Powder for Oral Suspension",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Kenix Pharmacy Limited",
+      "manufacturer": "Health Care Formulations Pvt. Ltd",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Cefuroxime (Cefuroxime Axetil)"
+      ],
+      "dosageForm": "Powder for suspension",
+      "strength": "125 mg/5 mL",
+      "packSize": "1 x 100 mL",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12690"
+    },
+    {
+      "nrn": "A4-5951",
+      "key": "A45951",
+      "name": "Zanef-250 Tablets",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Afrigenerics Pharmaceuticals Ltd",
+      "manufacturer": "Medico Remedies Pvt Ltd",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Cefuroxime (Cefuroxime Axetil)"
+      ],
+      "dosageForm": "Tablet",
+      "strength": "250 mg",
+      "packSize": "1 x 10's (in Alu-Alu blister)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12649"
+    },
+    {
+      "nrn": "A4-8256",
+      "key": "A48256",
+      "name": "Torsinex 100 Tablets",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Micro Nova Pharmaceuticals Ind Ltd",
+      "manufacturer": "Micro Labs Limited",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Torsemide"
+      ],
+      "dosageForm": "Tablet",
+      "strength": "100 mg",
+      "packSize": "3 x 10's (in Alu-Alu packs)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12928"
+    },
+    {
+      "nrn": "B4-0132",
+      "key": "B40132",
+      "name": "Ofloxacin Tablets 400 mg",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Chris Nelb Pharmaceutical Nigeria Limited",
+      "manufacturer": "Health Care Formulations Pvt. Ltd",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Ofloxacin"
+      ],
+      "dosageForm": "Tablet",
+      "strength": "400 mg",
+      "packSize": "1 x 10's (in blister)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12695"
+    },
+    {
+      "nrn": "B4-1796",
+      "key": "B41796",
+      "name": "Trivetu Tramadol 50 mg Capsule",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "TRIVETU PHARMACEUTICAL LIMITED",
+      "manufacturer": "Rhydburg Pharmaceuticals Ltd.",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Tramadol Hydrochloride"
+      ],
+      "dosageForm": "Capsule",
+      "strength": "50 mg",
+      "packSize": "1 x 10's (in Alu-PVC blister)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12824"
+    },
+    {
+      "nrn": "B4-4533",
+      "key": "B44533",
+      "name": "Chemocef 500 Tablets",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Chez Resources Pharmaceutical Limited",
+      "manufacturer": "Chiros Pharma",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Cefuroxime (Cefuroxime Axetil)"
+      ],
+      "dosageForm": "Tablet",
+      "strength": "500 mg",
+      "packSize": "1 x 10's (in Alu-Alu blister)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12876"
+    },
+    {
+      "nrn": "B4-4534",
+      "key": "B44534",
+      "name": "Chemocef 250 Tablets",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Chez Resources Pharmaceutical Limited",
+      "manufacturer": "Chiros Pharma",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Cefuroxime (Cefuroxime Axetil)"
+      ],
+      "dosageForm": "Tablet",
+      "strength": "250 mg",
+      "packSize": "1 x 10's (in Alu-Alu strips)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12875"
+    },
+    {
+      "nrn": "B4-6339",
+      "key": "B46339",
+      "name": "Temaz 40 Tablets",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Bio-Generics Nigeria Limited",
+      "manufacturer": "Psychotropics India Limited",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Telmisartan"
+      ],
+      "dosageForm": "Tablet",
+      "strength": "40 mg",
+      "packSize": "3 x 10's (in Alu-Alu blisters)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12979"
+    },
+    {
+      "nrn": "B4-6340",
+      "key": "B46340",
+      "name": "Temaz 80 Tablets",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Bio-Generics Nigeria Limited",
+      "manufacturer": "Psychotropics India Limited",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Telmisartan"
+      ],
+      "dosageForm": "Tablet",
+      "strength": "80 mg",
+      "packSize": "3 x 10's (in Alu-Alu blisters)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12978"
+    },
+    {
+      "nrn": "B4-6553",
+      "key": "B46553",
+      "name": "Vineal Cream",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Vixa Pharmaceutical Company Limited",
+      "manufacturer": "Vixa pharmaceutical company limited",
+      "manufacturerCountry": "NIGERIA",
+      "ingredients": [
+        "Clobetasol Propionate"
+      ],
+      "dosageForm": "Topical Cream",
+      "strength": "0.05%",
+      "packSize": "1 x 30 g (in Lami tube)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12733"
+    },
+    {
+      "nrn": "B4-7718",
+      "key": "B47718",
+      "name": "Tonimet Infusion",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Value Life Pharmaceutical Limited",
+      "manufacturer": "Eurolife Healthcare Pvt. Ltd",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Metronidazole"
+      ],
+      "dosageForm": "Intravenous infusion",
+      "strength": "500 mg",
+      "packSize": "1 x 100 mL (in LDPE bottle)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12946"
+    },
+    {
+      "nrn": "B4-9538",
+      "key": "B49538",
+      "name": "Ceftriaxone & Sulbactam Injection",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Excel Charis Pharmaceutical Chemical Limited",
+      "manufacturer": "Swiss Parenterals Pvt Ltd",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Ceftriaxone and Sulbactam"
+      ],
+      "dosageForm": "Powder for injection",
+      "strength": "1000 mg; 500 mg",
+      "packSize": "1.5 g x 1's (in vial) + 10 mL SWFI as solvent (in ampoule)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/13022"
+    },
+    {
+      "nrn": "C4-1048",
+      "key": "C41048",
+      "name": "Zanef Suspension",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Afrigenerics Pharmaceuticals Ltd",
+      "manufacturer": "Medico Remedies Pvt Ltd",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Cefuroxime (Cefuroxime Axetil)"
+      ],
+      "dosageForm": "Suspension",
+      "strength": "125 mg/5 mL",
+      "packSize": "1 x 100 mL, 1 x 70 mL (in amber glass bottles)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12650"
+    },
+    {
+      "nrn": "C4-1440",
+      "key": "C41440",
+      "name": "Texavir",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Rosemund Pharmaceuticals Limited",
+      "manufacturer": "Quality Chemical Industries Limited",
+      "manufacturerCountry": "UGANDA",
+      "ingredients": [
+        "Tenofovir Disoproxil Fumarate"
+      ],
+      "dosageForm": "Film coated tablet",
+      "strength": "300 mg/mL",
+      "packSize": "1 x 30 (in HDPE bottle)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12970"
+    },
+    {
+      "nrn": "C4-1575",
+      "key": "C41575",
+      "name": "Yellow Loperamide Capsules",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Yellow Pharmaceutical Company Limited",
+      "manufacturer": "Eurolife Healthcare Pvt. Ltd",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Loperamide Hydrochloride"
+      ],
+      "dosageForm": "Capsule",
+      "strength": "2 mg",
+      "packSize": "1 x 10's",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12655"
+    },
+    {
+      "nrn": "C4-1652",
+      "key": "C41652",
+      "name": "Umbra 40 mg Tablets",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Leotetra Healthcare Ltd",
+      "manufacturer": "Trugen Pharmaceuticals Pvt. Ltd",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Febuxostat"
+      ],
+      "dosageForm": "Tablet",
+      "strength": "40 mg",
+      "packSize": "3 x 10's (in Alu-Alu packs)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/12770"
+    },
+    {
+      "nrn": "C4-1970",
+      "key": "C41970",
+      "name": "Swizoderm Cream",
+      "category": "Drugs",
+      "status": "Active",
+      "applicant": "Swiss Pharma Nigeria Limited",
+      "manufacturer": "Yash Medicare Pvt. Ltd",
+      "manufacturerCountry": "INDIA",
+      "ingredients": [
+        "Betamethasone",
+        "Clotrimazole",
+        "Neomycin sulfate"
+      ],
+      "dosageForm": "Cream",
+      "strength": "0.05%; 0.5%; 0.1%",
+      "packSize": "1 x 30 g (in Lami tube)",
+      "approvedAt": "2026-10-27",
+      "expiresAt": "2031-10-26",
+      "detailUrl": "https://greenbook.nafdac.gov.ng/products/details/13103"
+    }
+  ]
+}

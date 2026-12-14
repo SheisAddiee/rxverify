@@ -26,7 +26,7 @@ function nameCheck(pack: PackDetails, record: Product): Check {
       id: "name",
       label: "Product name",
       result: "skip",
-      detail: "No product name given, so we couldn't compare it.",
+      detail: "Not compared, because no name was given. Check that the pack shows this name.",
     };
   }
   const score = productSimilarity(pack.productName, record.name);
@@ -50,15 +50,17 @@ function nameCheck(pack: PackDetails, record: Product): Check {
 }
 
 function manufacturerCheck(pack: PackDetails, record: Product): Check {
+  const names = [record.manufacturer, record.applicant].filter(has);
   if (!has(pack.manufacturer)) {
     return {
       id: "manufacturer",
       label: "Manufacturer",
       result: "skip",
-      detail: "No manufacturer given, so we couldn't compare it.",
+      detail: names.length
+        ? "Not compared, because no manufacturer was given. Check that the pack shows this company."
+        : "No manufacturer given, and the register entry lists none.",
     };
   }
-  const names = [record.manufacturer, record.applicant].filter(has);
   if (!names.length) {
     return {
       id: "manufacturer",
