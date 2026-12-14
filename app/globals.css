@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+/*
+  RxVerify design tokens.
+  Pharmacy-label look: cool label-stock paper, bottle-green ink, one typeface
+  (Atkinson Hyperlegible, made for low-vision readers) so pack details read clearly.
+*/
+@theme {
+  --font-sans: "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: #f4f7f5;
+  --color-slip: #ffffff;
+  --color-ink: #17302a;
+  --color-ink-soft: #4b625b;
+  --color-rule: #c8d5cf;
+  --color-pharm: #0b6e4f;
+  --color-pharm-deep: #08533c;
+  --color-pharm-wash: #e1f0e8;
+  --color-amber: #8a5300;
+  --color-amber-wash: #fff1d6;
+  --color-danger: #a8231b;
+  --color-danger-wash: #fce6e3;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-pharm);
+  outline-offset: 2px;
+}
+
+/* Registration numbers are read character by character, so give them room. */
+.nrn {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+
+/* Camera viewfinder corners around the photo drop area. */
+.viewfinder {
+  position: relative;
+}
+.viewfinder::before,
+.viewfinder::after,
+.viewfinder > .vf-b::before,
+.viewfinder > .vf-b::after {
+  content: "";
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-color: var(--color-pharm);
+  border-style: solid;
+  pointer-events: none;
+}
+.viewfinder::before {
+  top: 10px;
+  left: 10px;
+  border-width: 3px 0 0 3px;
+}
+.viewfinder::after {
+  top: 10px;
+  right: 10px;
+  border-width: 3px 3px 0 0;
+}
+.viewfinder > .vf-b::before {
+  bottom: 10px;
+  left: 10px;
+  border-width: 0 0 3px 3px;
+}
+.viewfinder > .vf-b::after {
+  bottom: 10px;
+  right: 10px;
+  border-width: 0 3px 3px 0;
+}
+
+/* The verdict slip has a perforated top edge, like a tear-off dispensing label. */
+.perforated {
+  background-image: radial-gradient(circle at 8px -2px, var(--color-paper) 6px, transparent 6.5px);
+  background-size: 16px 10px;
+  background-repeat: repeat-x;
+  background-position: top left;
+  padding-top: 10px;
+}
+
+@keyframes stamp {
+  0% {
+    transform: scale(1.04);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.stamp-in {
+  animation: stamp 260ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stamp-in {
+    animation: none;
+  }
+}

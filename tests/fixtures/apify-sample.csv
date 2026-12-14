@@ -1,0 +1,3 @@
+registrationNumber,productName,category,status,applicant/name,manufacturer/name,manufacturer/country,activeIngredients/0,activeIngredients/1,dosageForm,strength,approvedAt,expiresAt,fetchedAt
+Z9-0001,TESTAMOL 500MG TABLETS,Drugs,Active,Example Pharma Nigeria Limited,Example Pharma Limited,NIGERIA,Paracetamol,,Tablet,500mg,2024-01-10,2029-01-09,2026-12-01T10:00:00Z
+Z11-100003,MOCKATEM 80/480 TABLETS,Drugs,Active,Placeholder Pharma Nig Ltd,Placeholder Pharmaceuticals Pvt Ltd,INDIA,Artemether,Lumefantrine,Tablet,80mg; 480mg,2025-06-01,2030-05-31,2026-12-02T09:30:00Z

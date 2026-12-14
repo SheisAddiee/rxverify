@@ -1,0 +1,51 @@
+[
+  {
+    "registrationNumber": "Z9-0001",
+    "productId": 1,
+    "productName": "TESTAMOL 500MG TABLETS",
+    "category": "Drugs",
+    "status": "Active",
+    "applicant": { "id": 1, "name": "Example Pharma Nigeria Limited" },
+    "manufacturer": { "id": 1, "name": "Example Pharma Limited", "country": "NIGERIA" },
+    "activeIngredients": ["Paracetamol"],
+    "dosageForm": "Tablet",
+    "strength": "500mg",
+    "packSize": "10 x 10",
+    "approvedAt": "2024-01-10",
+    "expiresAt": "2029-01-09",
+    "detailUrl": "https://example.invalid/1",
+    "fetchedAt": "2026-12-01T10:00:00Z"
+  },
+  {
+    "registrationNumber": "Z9-0002",
+    "productId": 2,
+    "productName": "SAMPLOXIN 250MG CAPSULES",
+    "category": "Drugs",
+    "status": "Inactive",
+    "applicant": { "id": 2, "name": "Demo Health Ltd" },
+    "manufacturer": { "id": 2, "name": "Demo Health Laboratories", "country": "INDIA" },
+    "activeIngredients": ["Amoxicillin"],
+    "dosageForm": "Capsule",
+    "strength": "250mg",
+    "packSize": "10 x 10",
+    "approvedAt": "2019-03-01",
+    "expiresAt": "2024-02-28",
+    "fetchedAt": "2026-12-01T10:00:00Z"
+  },
+  {
+    "registrationNumber": "Z11-100003",
+    "productId": 3,
+    "productName": "MOCKATEM 80/480 TABLETS",
+    "category": "Drugs",
+    "status": "Active",
+    "applicant": { "id": 3, "name": "Placeholder Pharma Nig Ltd" },
+    "manufacturer": { "id": 3, "name": "Placeholder Pharmaceuticals Pvt Ltd", "country": "INDIA" },
+    "activeIngredients": ["Artemether", "Lumefantrine"],
+    "dosageForm": "Tablet",
+    "strength": "80mg; 480mg",
+    "approvedAt": "2025-06-01",
+    "expiresAt": "2030-05-31",
+    "fetchedAt": "2026-12-02T09:30:00Z"
+  },
+  { "registrationNumber": "", "productName": "NO NUMBER ROW" }
+]

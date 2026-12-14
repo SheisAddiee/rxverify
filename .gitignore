@@ -1,0 +1,9 @@
+node_modules
+.next
+out
+.env*.local
+.env
+*.tsbuildinfo
+next-env.d.ts
+# raw Apify exports stay out of git; the trimmed data/greenbook.json is committed
+data/raw/
