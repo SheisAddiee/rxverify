@@ -98,11 +98,14 @@ The tests cover number cleaning, expiry date parsing in the formats printed on p
 ## Project layout
 
 ```
-app/page.tsx                 Home page
+app/page.tsx                 Home page (animated hero, how it works, result key)
+app/check/page.tsx           Photo flow: read the pack, confirm the fields
+app/result/[nrn]/page.tsx    Result: checks, register entry, receipt
 app/api/extract/route.ts     Photo -> fields (Gemini)
-app/api/verify/route.ts      Fields -> verdict
-components/Checker.tsx       Photo / typing flow
-components/VerdictView.tsx   Result
+app/api/verify/route.ts      Fields -> verdict (JSON API)
+components/landing/          Hero, capsule animation, verify form, sections
+components/check/            Photo flow
+components/result/           Receipt, edit-details form
 lib/verify.ts                The checks and the verdict
 lib/match.ts                 Fuzzy name matching
 lib/nrn.ts                   Registration number cleaning
