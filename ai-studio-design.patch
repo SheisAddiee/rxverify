@@ -1,0 +1,3652 @@
+diff --git a/README.md b/README.md
+index b1126b5..5b1a70c 100644
+--- a/README.md
++++ b/README.md
+@@ -98,11 +98,14 @@ The tests cover number cleaning, expiry date parsing in the formats printed on p
+ ## Project layout
+ 
+ ```
+-app/page.tsx                 Home page
++app/page.tsx                 Home page (animated hero, how it works, result key)
++app/check/page.tsx           Photo flow: read the pack, confirm the fields
++app/result/[nrn]/page.tsx    Result: checks, register entry, receipt
+ app/api/extract/route.ts     Photo -> fields (Gemini)
+-app/api/verify/route.ts      Fields -> verdict
+-components/Checker.tsx       Photo / typing flow
+-components/VerdictView.tsx   Result
++app/api/verify/route.ts      Fields -> verdict (JSON API)
++components/landing/          Hero, capsule animation, verify form, sections
++components/check/            Photo flow
++components/result/           Receipt, edit-details form
+ lib/verify.ts                The checks and the verdict
+ lib/match.ts                 Fuzzy name matching
+ lib/nrn.ts                   Registration number cleaning
+diff --git a/app/check/page.tsx b/app/check/page.tsx
+new file mode 100644
+index 0000000..cd1768d
+--- /dev/null
++++ b/app/check/page.tsx
+@@ -0,0 +1,31 @@
++import type { Metadata } from "next";
++import { PackScanner } from "@/components/check/PackScanner";
++import { Footer } from "@/components/shared/Footer";
++import { SubpageHeader } from "@/components/shared/SubpageHeader";
++
++export const metadata: Metadata = { title: "Scan a pack | RxVerify" };
++export const dynamic = "force-dynamic";
++
++export default function CheckPage() {
++  return (
++    <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--text)]">
++      <SubpageHeader active="check" />
++      <main className="flex-1 px-5 md:px-11 py-10 md:py-14">
++        <div className="max-w-[720px] mx-auto space-y-6">
++          <div>
++            <div className="font-mono-code text-xs font-semibold text-[var(--brand)]">SCAN A PACK</div>
++            <h1 className="mt-2 text-2xl md:text-3xl font-semibold tracking-tight m-0">
++              Photograph the pack, then check it
++            </h1>
++            <p className="mt-3 text-base text-[var(--text-muted)] max-w-[60ch]">
++              RxVerify reads the NAFDAC number, product name, manufacturer and expiry date. You confirm what it read,
++              then it compares the pack with the register.
++            </p>
++          </div>
++          <PackScanner />
++        </div>
++      </main>
++      <Footer />
++    </div>
++  );
++}
+diff --git a/app/globals.css b/app/globals.css
+index 084bef5..c220396 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -1,51 +1,299 @@
+ @import "tailwindcss";
+ 
+-/*
+-  RxVerify design tokens.
+-  Pharmacy-label look: cool label-stock paper, bottle-green ink, one typeface
+-  (Atkinson Hyperlegible, made for low-vision readers) so pack details read clearly.
+-*/
+-@theme {
+-  --font-sans: "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
+-
+-  --color-paper: #f4f7f5;
+-  --color-slip: #ffffff;
+-  --color-ink: #17302a;
+-  --color-ink-soft: #4b625b;
+-  --color-rule: #c8d5cf;
+-  --color-pharm: #0b6e4f;
+-  --color-pharm-deep: #08533c;
+-  --color-pharm-wash: #e1f0e8;
+-  --color-amber: #8a5300;
+-  --color-amber-wash: #fff1d6;
+-  --color-danger: #a8231b;
+-  --color-danger-wash: #fce6e3;
++:root {
++  /* Hero Dark Stage Tokens */
++  --stage: #08110e;
++  --glow: #12261f;
++  --ink: #eef5f1;
++  --mint: #7fe0b4;
++  --muted: rgba(238, 245, 241, 0.58);
++  --line: rgba(238, 245, 241, 0.22);
++  --cream: #f4f1ea;
++  --cream-ink: #0e1b17;
++  --loader-bg: #050b09;
++
++  /* Easing */
++  --ease: cubic-bezier(0.16, 1, 0.3, 1);
++  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
++
++  /* Light Clinical Tokens */
++  --bg: #f6f8f7;
++  --surface: #ffffff;
++  --text: #0e1b17;
++  --text-muted: #4a5a55;
++  --border: #d9e2de;
++  --brand: #0b6b4e;
++  --brand-hover: #08513b;
++  --brand-soft: #e3f1eb;
++  --ok: #1f9d6b;
++  --warning-fg: #7a4f00;
++  --warning-bg: #fff4dc;
++  --error-fg: #b42318;
++  --error-bg: #fdecea;
++
++  /* Hero Design Unit (1440x900 baseline) */
++  --u: min(calc(100vw / 1440), calc(100vh / 900));
++}
++
++@media (max-width: 820px), (max-aspect-ratio: 3/4) {
++  :root {
++    --u: min(calc(100vw / 430), 1.25px);
++  }
++}
++
++*,
++*::before,
++*::after {
++  box-sizing: border-box;
+ }
+ 
+ html {
+-  background: var(--color-paper);
+-  color: var(--color-ink);
+-  -webkit-text-size-adjust: 100%;
++  scroll-behavior: smooth;
++  background: var(--bg);
+ }
+ 
+ body {
+-  font-family: var(--font-sans);
+-  font-size: 1.0625rem;
+-  line-height: 1.55;
++  margin: 0;
++  font-family:
++    "IBM Plex Sans",
++    system-ui,
++    -apple-system,
++    sans-serif;
++  -webkit-font-smoothing: antialiased;
++  -moz-osx-font-smoothing: grayscale;
++  color: var(--text);
++  background: var(--bg);
++  overflow-x: clip;
++}
++
++.font-mono-code {
++  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
++}
++
++.tabular-nums {
++  font-variant-numeric: tabular-nums;
++}
++
++::selection {
++  background: var(--mint);
++  color: var(--cream-ink);
+ }
+ 
+ :focus-visible {
+-  outline: 3px solid var(--color-pharm);
++  outline: 2px solid var(--brand);
+   outline-offset: 2px;
+ }
+ 
+-/* Registration numbers are read character by character, so give them room. */
+-.nrn {
+-  font-variant-numeric: tabular-nums;
+-  letter-spacing: 0.06em;
++.hero :focus-visible {
++  outline: 2px solid var(--mint);
++  outline-offset: 2px;
++}
++
++/* Hero container */
++.hero {
++  position: relative;
++  width: 100%;
++  height: 100svh;
++  min-height: 600px;
++  overflow: hidden;
++  background: var(--stage);
++  color: var(--ink);
++}
++
++.hero-bg {
++  position: absolute;
++  inset: 0;
++  z-index: 0;
++  background: radial-gradient(circle at 68% 46%, var(--glow) 0%, rgba(18, 38, 31, 0.35) 38%, var(--stage) 72%);
++  pointer-events: none;
++}
++
++.hero-shade {
++  position: absolute;
++  inset: 0;
++  z-index: 1;
++  background: linear-gradient(180deg, rgba(8, 17, 14, 0) 55%, rgba(8, 17, 14, 0.5) 100%);
++  pointer-events: none;
++}
++
++@media (max-width: 820px), (max-aspect-ratio: 3/4) {
++  .hero-shade {
++    background: linear-gradient(
++      180deg,
++      rgba(8, 17, 14, 0.25) 0%,
++      rgba(8, 17, 14, 0.6) 22%,
++      rgba(8, 17, 14, 0.6) 48%,
++      rgba(8, 17, 14, 0.2) 62%,
++      rgba(8, 17, 14, 0.7) 100%
++    );
++  }
++}
++
++/* Headline */
++.hero-head {
++  position: absolute;
++  left: calc(44 * var(--u));
++  right: calc(44 * var(--u));
++  bottom: calc(345 * var(--u));
++  z-index: 3;
++  margin: 0;
++  font-family: "IBM Plex Sans", system-ui, sans-serif;
++  font-weight: 500;
++  font-size: calc(101 * var(--u));
++  line-height: 1;
++  letter-spacing: -0.035em;
++  color: var(--ink);
++  mix-blend-mode: difference;
++  pointer-events: none;
++}
++
++.hero-head .hl-line {
++  display: block;
++  height: calc(101 * var(--u));
++  white-space: nowrap;
++}
++
++.hero-head .hl-line-2 {
++  padding-left: calc(173 * var(--u));
++}
++
++.hero-head .w {
++  display: inline-block;
++  overflow: hidden;
++  vertical-align: top;
++  padding-bottom: 0.14em;
++  margin-bottom: -0.14em;
++}
++
++.hero-head .w > span {
++  display: inline-block;
++  will-change: transform;
++}
++
++.hero-head .sp {
++  display: inline-block;
++  width: 0.24em;
++}
++
++@media (max-width: 820px), (max-aspect-ratio: 3/4) {
++  .hero-head {
++    left: 20px;
++    right: 20px;
++    top: 17svh;
++    bottom: auto;
++    font-size: clamp(38px, 11.2vw, 62px);
++    line-height: 1.02;
++  }
++
++  .hero-head .hl-line {
++    height: auto;
++    white-space: normal;
++  }
++
++  .hero-head .hl-line-2 {
++    padding-left: 0;
++  }
++}
++
++/* Divider */
++.hero-rule {
++  position: absolute;
++  left: calc(44 * var(--u));
++  right: calc(44 * var(--u));
++  bottom: calc(290 * var(--u));
++  height: 1px;
++  background: var(--line);
++  transform-origin: left center;
++  z-index: 3;
++}
++
++@media (max-width: 820px), (max-aspect-ratio: 3/4) {
++  .hero-rule {
++    left: 20px;
++    right: 20px;
++    bottom: 320px;
++  }
++}
++
++/* Square diagonal arrow button */
++.sq {
++  display: grid;
++  place-items: center;
++  border: 1px solid var(--line);
++  border-radius: calc(7 * var(--u));
++  background: rgba(8, 17, 14, 0.55);
++  color: var(--ink);
++  cursor: pointer;
++  flex-shrink: 0;
++  transition:
++    border-color 200ms var(--ease),
++    background-color 200ms var(--ease),
++    transform 250ms var(--ease);
++}
++
++.sq:hover {
++  border-color: var(--mint);
++  background: rgba(18, 38, 31, 0.85);
++  transform: translateY(-1px);
++}
++
++/* Loader */
++.loader {
++  position: fixed;
++  inset: 0;
++  z-index: 20;
++  background: var(--loader-bg);
++  clip-path: inset(0 0 0 0);
++  display: grid;
++  place-items: center;
++  color: var(--ink);
++}
++
++@keyframes rxSpin {
++  from {
++    transform: rotate(0deg);
++  }
++  to {
++    transform: rotate(360deg);
++  }
+ }
+ 
+-/* Camera viewfinder corners around the photo drop area. */
++.loader-spin {
++  animation: rxSpin 1.2s linear infinite;
++}
++
++/* Intro timeline classes */
++.js-intro .w > span {
++  transform: translateY(112%);
++}
++
++.js-intro .fade {
++  opacity: 0;
++  transform: translateY(14px);
++}
++
++.js-intro .rule {
++  transform: scaleX(0);
++}
++
++@media (prefers-reduced-motion: reduce) {
++  html {
++    scroll-behavior: auto;
++  }
++
++  .loader {
++    display: none !important;
++  }
++
++  .js-intro .w > span,
++  .js-intro .fade,
++  .js-intro .rule {
++    opacity: 1 !important;
++    transform: none !important;
++  }
++}
++
++/* Photo flow: camera viewfinder corners */
+ .viewfinder {
+   position: relative;
+ }
+@@ -55,57 +303,29 @@ body {
+ .viewfinder > .vf-b::after {
+   content: "";
+   position: absolute;
+-  width: 28px;
+-  height: 28px;
+-  border-color: var(--color-pharm);
++  width: 26px;
++  height: 26px;
++  border-color: var(--brand);
+   border-style: solid;
+   pointer-events: none;
+ }
+ .viewfinder::before {
+   top: 10px;
+   left: 10px;
+-  border-width: 3px 0 0 3px;
++  border-width: 2px 0 0 2px;
+ }
+ .viewfinder::after {
+   top: 10px;
+   right: 10px;
+-  border-width: 3px 3px 0 0;
++  border-width: 2px 2px 0 0;
+ }
+ .viewfinder > .vf-b::before {
+   bottom: 10px;
+   left: 10px;
+-  border-width: 0 0 3px 3px;
++  border-width: 0 0 2px 2px;
+ }
+ .viewfinder > .vf-b::after {
+   bottom: 10px;
+   right: 10px;
+-  border-width: 0 3px 3px 0;
+-}
+-
+-/* The verdict slip has a perforated top edge, like a tear-off dispensing label. */
+-.perforated {
+-  background-image: radial-gradient(circle at 8px -2px, var(--color-paper) 6px, transparent 6.5px);
+-  background-size: 16px 10px;
+-  background-repeat: repeat-x;
+-  background-position: top left;
+-  padding-top: 10px;
+-}
+-
+-@keyframes stamp {
+-  0% {
+-    transform: scale(1.04);
+-    opacity: 0;
+-  }
+-  100% {
+-    transform: scale(1);
+-    opacity: 1;
+-  }
+-}
+-.stamp-in {
+-  animation: stamp 260ms ease-out both;
+-}
+-@media (prefers-reduced-motion: reduce) {
+-  .stamp-in {
+-    animation: none;
+-  }
++  border-width: 0 2px 2px 0;
+ }
+diff --git a/app/icon.svg b/app/icon.svg
+new file mode 100644
+index 0000000..369f992
+--- /dev/null
++++ b/app/icon.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#08110E"/><rect x="2" y="2" width="28" height="28" rx="6" fill="none" stroke="#EEF5F1" stroke-width="2"/><path d="M16 7.5L22.5 10.2V15.8C22.5 19.9 19.7 23.4 16 24.7C12.3 23.4 9.5 19.9 9.5 15.8V10.2L16 7.5Z" fill="none" stroke="#EEF5F1" stroke-width="1.8"/><path d="M13.2 16L15.2 18L19.1 14.1" fill="none" stroke="#7FE0B4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="7.5" r="2.4" fill="#7FE0B4"/></svg>
+diff --git a/app/layout.tsx b/app/layout.tsx
+index 8932ced..4bd6a5e 100644
+--- a/app/layout.tsx
++++ b/app/layout.tsx
+@@ -1,24 +1,34 @@
+ import type { Metadata, Viewport } from "next";
+-import "@fontsource/atkinson-hyperlegible/400.css";
+-import "@fontsource/atkinson-hyperlegible/700.css";
++import "@fontsource/ibm-plex-sans/300.css";
++import "@fontsource/ibm-plex-sans/400.css";
++import "@fontsource/ibm-plex-sans/500.css";
++import "@fontsource/ibm-plex-sans/600.css";
++import "@fontsource/ibm-plex-sans/700.css";
++import "@fontsource/ibm-plex-mono/400.css";
++import "@fontsource/ibm-plex-mono/500.css";
++import "@fontsource/ibm-plex-mono/600.css";
+ import "./globals.css";
+ 
++const description =
++  "Photograph a medicine pack or type its NAFDAC number, and RxVerify compares the number, name, manufacturer and expiry date with the NAFDAC Greenbook.";
++
+ export const metadata: Metadata = {
+-  title: "RxVerify: check a medicine pack against the NAFDAC register",
+-  description:
+-    "Photograph a medicine pack and compare its NAFDAC number, name, manufacturer and expiry date with the NAFDAC Greenbook.",
++  title: "RxVerify: check a medicine against the NAFDAC register",
++  description,
++  openGraph: { title: "RxVerify: check a medicine against the NAFDAC register", description, type: "website" },
++  twitter: { card: "summary_large_image" },
+ };
+ 
+ export const viewport: Viewport = {
+   width: "device-width",
+   initialScale: 1,
+-  themeColor: "#0b6e4f",
++  themeColor: "#08110E",
+ };
+ 
+ export default function RootLayout({ children }: { children: React.ReactNode }) {
+   return (
+     <html lang="en-NG">
+-      <body className="min-h-dvh antialiased">{children}</body>
++      <body>{children}</body>
+     </html>
+   );
+ }
+diff --git a/app/not-found.tsx b/app/not-found.tsx
+new file mode 100644
+index 0000000..d8903f7
+--- /dev/null
++++ b/app/not-found.tsx
+@@ -0,0 +1,29 @@
++import Link from "next/link";
++import { Footer } from "@/components/shared/Footer";
++import { SubpageHeader } from "@/components/shared/SubpageHeader";
++
++export default function NotFound() {
++  return (
++    <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--text)]">
++      <SubpageHeader />
++      <main className="flex-1 flex items-center justify-center px-5 py-16">
++        <div className="max-w-md w-full bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-8 space-y-4">
++          <div className="font-mono-code text-xs font-semibold text-[var(--text-muted)]">404 · PAGE NOT FOUND</div>
++          <h1 className="text-2xl font-semibold tracking-tight m-0">This page doesn&apos;t exist</h1>
++          <p className="text-sm text-[var(--text-muted)] m-0 leading-relaxed">
++            Go back to check a NAFDAC number or scan a medicine pack.
++          </p>
++          <div className="pt-2">
++            <Link
++              href="/"
++              className="inline-flex items-center px-5 py-2.5 min-h-[44px] rounded-xl bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-white text-sm font-medium no-underline transition-colors"
++            >
++              Back to Verify
++            </Link>
++          </div>
++        </div>
++      </main>
++      <Footer />
++    </div>
++  );
++}
+diff --git a/app/page.tsx b/app/page.tsx
+index f97f982..0589f9c 100644
+--- a/app/page.tsx
++++ b/app/page.tsx
+@@ -1,60 +1,21 @@
+-import Checker from "@/components/Checker";
+-import { getStore } from "@/lib/store";
++import { FindNumber } from "@/components/landing/FindNumber";
++import { Hero } from "@/components/landing/Hero";
++import { HowItWorks } from "@/components/landing/HowItWorks";
++import { ResultKey } from "@/components/landing/ResultKey";
++import { Footer } from "@/components/shared/Footer";
+ 
+ export const dynamic = "force-dynamic";
+ 
+-function registerDate(iso: string | null): string | null {
+-  if (!iso) return null;
+-  const d = new Date(iso);
+-  if (Number.isNaN(d.getTime())) return null;
+-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lagos" });
+-}
+-
+ export default function Home() {
+-  const { meta } = getStore();
+-  const copied = registerDate(meta.fetchedAt);
+-
+   return (
+-    <div className="mx-auto flex min-h-dvh max-w-xl flex-col px-5">
+-      <header className="flex items-center gap-2 pt-6 pb-8">
+-        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+-          <rect width="28" height="28" rx="6" fill="#0b6e4f" />
+-          <path d="M11 6h6v5h5v6h-5v5h-6v-5H6v-6h5z" fill="#fff" />
+-        </svg>
+-        <span className="text-xl font-bold tracking-tight">RxVerify</span>
+-      </header>
+-
++    <div className="min-h-screen flex flex-col bg-[var(--bg)]">
+       <main className="flex-1">
+-        <h1 className="text-[2.15rem] leading-[1.1] font-bold tracking-tight text-balance sm:text-[2.6rem]">
+-          Check a medicine before you take it.
+-        </h1>
+-        <p className="mt-4 max-w-[34rem] text-ink-soft">
+-          Take a photo of the pack. RxVerify reads the NAFDAC number, name, manufacturer and expiry date, then compares
+-          them with the NAFDAC register.
+-        </p>
+-
+-        <div className="mt-8">
+-          <Checker registerCount={meta.count} />
+-        </div>
++        <Hero />
++        <FindNumber />
++        <HowItWorks />
++        <ResultKey />
+       </main>
+-
+-      <footer className="mt-16 border-t border-rule py-6 text-sm text-ink-soft">
+-        <p>
+-          {meta.count > 0 ? (
+-            <>
+-              Checked against {meta.count.toLocaleString("en-NG")} products from the NAFDAC Greenbook
+-              {copied ? `, copied on ${copied}` : ""}. Registrations change, so a recent approval may be missing.
+-            </>
+-          ) : (
+-            <>The register data hasn&apos;t been loaded yet.</>
+-          )}
+-        </p>
+-        <p className="mt-3">
+-          A match means the details agree with the register. It doesn&apos;t prove a pack is genuine, because falsified
+-          packs can copy real details. Buy from licensed pharmacies and report suspected fakes to NAFDAC.
+-        </p>
+-        <p className="mt-3">RxVerify is an independent project and is not run by or affiliated with NAFDAC.</p>
+-      </footer>
++      <Footer />
+     </div>
+   );
+ }
+diff --git a/app/result/[nrn]/page.tsx b/app/result/[nrn]/page.tsx
+new file mode 100644
+index 0000000..850549e
+--- /dev/null
++++ b/app/result/[nrn]/page.tsx
+@@ -0,0 +1,370 @@
++import type { Metadata } from "next";
++import Link from "next/link";
++import { randomUUID } from "node:crypto";
++import { AlertTriangle, CheckCircle2, MinusCircle, ShieldAlert, XCircle, type LucideIcon } from "lucide-react";
++import { AddDetails } from "@/components/result/AddDetails";
++import { Receipt } from "@/components/result/Receipt";
++import { Footer } from "@/components/shared/Footer";
++import { SubpageHeader } from "@/components/shared/SubpageHeader";
++import { formatIsoDate } from "@/lib/expiry";
++import { NON_AFFILIATION_NOTICE, shortDate } from "@/lib/site";
++import { getStore } from "@/lib/store";
++import type { Check, CheckResult, Product, VerdictStatus } from "@/lib/types";
++import { verifyPack } from "@/lib/verify";
++
++export const dynamic = "force-dynamic";
++
++type Params = Promise<{ nrn: string }>;
++type Search = Promise<Record<string, string | string[] | undefined>>;
++
++function one(v: string | string[] | undefined): string {
++  return (Array.isArray(v) ? v[0] : v)?.slice(0, 200) ?? "";
++}
++
++export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
++  const { nrn } = await params;
++  return { title: `${decodeURIComponent(nrn).toUpperCase()} | RxVerify` };
++}
++
++const TONE: Record<VerdictStatus, { label: string; Icon: LucideIcon; box: string; icon: string; receipt: string }> = {
++  match: {
++    label: "STATUS · MATCH",
++    Icon: CheckCircle2,
++    box: "bg-[var(--brand-soft)] border-[#BBD8CC] text-[var(--text)]",
++    icon: "text-[var(--ok)]",
++    receipt: "match",
++  },
++  caution: {
++    label: "STATUS · CHECK THE WARNINGS",
++    Icon: AlertTriangle,
++    box: "bg-[var(--warning-bg)] border-[#EAD29B] text-[var(--warning-fg)]",
++    icon: "text-[var(--warning-fg)]",
++    receipt: "match_with_warnings",
++  },
++  danger: {
++    label: "STATUS · DOESN'T MATCH",
++    Icon: ShieldAlert,
++    box: "bg-[var(--error-bg)] border-[#F2C2BE] text-[var(--error-fg)]",
++    icon: "text-[var(--error-fg)]",
++    receipt: "mismatch",
++  },
++  not_found: {
++    label: "STATUS · NOT FOUND",
++    Icon: XCircle,
++    box: "bg-[var(--error-bg)] border-[#F2C2BE] text-[var(--error-fg)]",
++    icon: "text-[var(--error-fg)]",
++    receipt: "not_found",
++  },
++  invalid: {
++    label: "STATUS · NUMBER NEEDED",
++    Icon: AlertTriangle,
++    box: "bg-[var(--warning-bg)] border-[#EAD29B] text-[var(--warning-fg)]",
++    icon: "text-[var(--warning-fg)]",
++    receipt: "invalid_number",
++  },
++};
++
++const MARK: Record<CheckResult, { Icon: LucideIcon; color: string; label: string }> = {
++  pass: { Icon: CheckCircle2, color: "var(--ok)", label: "Matches" },
++  warn: { Icon: AlertTriangle, color: "var(--warning-fg)", label: "Warning" },
++  fail: { Icon: XCircle, color: "var(--error-fg)", label: "Problem" },
++  skip: { Icon: MinusCircle, color: "#8A9A95", label: "Not compared" },
++};
++
++/** What the pack said and what the register says, for the checks that compare the two. */
++function sides(check: Check, pack: { nrn: string; name: string; maker: string }, record: Product | null) {
++  switch (check.id) {
++    case "number":
++      return [pack.nrn || null, record?.nrn ?? "Not listed"] as const;
++    case "name":
++      return [pack.name || null, record?.name ?? null] as const;
++    case "manufacturer":
++      return [pack.maker || null, record?.manufacturer ?? record?.applicant ?? null] as const;
++    default:
++      return null;
++  }
++}
++
++function CheckRow({
++  check,
++  pack,
++  record,
++}: {
++  check: Check;
++  pack: { nrn: string; name: string; maker: string };
++  record: Product | null;
++}) {
++  const mark = MARK[check.result];
++  const pair = sides(check, pack, record);
++  const showPair = pair && (check.result !== "skip" || pair[1]);
++  const mono = check.id === "number";
++  return (
++    <li className="px-6 py-4 flex gap-4">
++      <mark.Icon className="w-6 h-6 shrink-0 mt-0.5" style={{ color: mark.color }} aria-label={mark.label} />
++      <div className="min-w-0 flex-1">
++        <h3 className="text-base font-semibold m-0">{check.label}</h3>
++        {showPair && (
++          <dl className="mt-2 grid grid-cols-[5.5rem_1fr] gap-x-3 gap-y-1 text-sm m-0">
++            <dt className="text-[var(--text-muted)]">On the pack</dt>
++            <dd className={`m-0 break-words ${mono ? "font-mono-code tabular-nums" : ""}`}>{pair[0] ?? "Not given"}</dd>
++            <dt className="text-[var(--text-muted)]">Register</dt>
++            <dd className={`m-0 break-words font-medium ${mono ? "font-mono-code tabular-nums" : ""}`}>
++              {pair[1] ?? "Not listed"}
++            </dd>
++          </dl>
++        )}
++        <p className="mt-2 mb-0 text-sm text-[var(--text-muted)]">{check.detail}</p>
++      </div>
++    </li>
++  );
++}
++
++function RecordRow({ label, children, mono }: { label: string; children: React.ReactNode; mono?: boolean }) {
++  return (
++    <div className="px-6 py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-2">
++      <dt className="text-sm text-[var(--text-muted)]">{label}</dt>
++      <dd className={`sm:col-span-2 text-sm text-[var(--text)] m-0 ${mono ? "font-mono-code tabular-nums" : ""}`}>
++        {children}
++      </dd>
++    </div>
++  );
++}
++
++function ProductRecord({ record }: { record: Product }) {
++  const active = !record.status || record.status.toLowerCase() === "active";
++  const lapsed = record.expiresAt ? new Date(`${record.expiresAt}T23:59:59Z`).getTime() < Date.now() : false;
++  const formStrength = [record.dosageForm, record.strength].filter(Boolean).join(" · ");
++  const maker = [record.manufacturer, record.manufacturerCountry ? titleCase(record.manufacturerCountry) : null]
++    .filter(Boolean)
++    .join(", ");
++  return (
++    <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl overflow-hidden">
++      <div className="px-6 py-4 border-b border-[var(--border)] flex items-center justify-between gap-4">
++        <h2 className="text-lg font-semibold m-0">Register entry</h2>
++        <span className="font-mono-code text-xs text-[var(--text-muted)]">{record.nrn}</span>
++      </div>
++      <dl className="divide-y divide-[var(--border)] m-0">
++        <RecordRow label="Product name">
++          <span className="font-medium">{record.name}</span>
++        </RecordRow>
++        {formStrength && <RecordRow label="Form & strength">{formStrength}</RecordRow>}
++        {record.ingredients.length > 0 && (
++          <RecordRow label="Active ingredients">{record.ingredients.join(", ")}</RecordRow>
++        )}
++        {record.packSize && <RecordRow label="Pack size">{record.packSize}</RecordRow>}
++        <RecordRow label="Registration number" mono>
++          <span className="font-semibold">{record.nrn}</span>
++        </RecordRow>
++        {record.applicant && <RecordRow label="Applicant (holder)">{record.applicant}</RecordRow>}
++        {maker && <RecordRow label="Manufacturer & country">{maker}</RecordRow>}
++        {record.approvedAt && (
++          <RecordRow label="Approved" mono>
++            {formatIsoDate(record.approvedAt)}
++          </RecordRow>
++        )}
++        {record.expiresAt && (
++          <RecordRow label="Valid until">
++            <span className="flex flex-wrap items-center gap-3">
++              <span className="font-mono-code tabular-nums">{formatIsoDate(record.expiresAt)}</span>
++              <span
++                className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold ${
++                  active && !lapsed
++                    ? "bg-[var(--brand-soft)] text-[var(--brand)]"
++                    : "bg-[var(--warning-bg)] text-[var(--warning-fg)]"
++                }`}
++              >
++                {!active ? (record.status ?? "Inactive") : lapsed ? "Lapsed" : "Active"}
++              </span>
++            </span>
++          </RecordRow>
++        )}
++      </dl>
++      {record.detailUrl?.startsWith("https://greenbook.nafdac.gov.ng") && (
++        <div className="px-6 py-4 border-t border-[var(--border)]">
++          <a
++            href={record.detailUrl}
++            target="_blank"
++            rel="noopener noreferrer"
++            className="text-sm font-medium text-[var(--brand)] hover:text-[var(--brand-hover)]"
++          >
++            See this entry on the NAFDAC Greenbook
++          </a>
++        </div>
++      )}
++    </div>
++  );
++}
++
++function titleCase(s: string) {
++  return s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
++}
++
++export default async function ResultPage({ params, searchParams }: { params: Params; searchParams: Search }) {
++  const { nrn: rawNrn } = await params;
++  const q = await searchParams;
++  const nrn = decodeURIComponent(rawNrn).toUpperCase().slice(0, 30);
++  const pack = { nrn, name: one(q.name), maker: one(q.maker), exp: one(q.exp), batch: one(q.batch) };
++
++  const store = getStore();
++  const loaded = store.meta.count > 0;
++  const verdict = loaded
++    ? verifyPack(
++        { nrn: pack.nrn, productName: pack.name, manufacturer: pack.maker, expiry: pack.exp, batchNumber: pack.batch },
++        store,
++      )
++    : null;
++
++  const checkedAt = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
++  const checkId = `RXV-${randomUUID().slice(0, 8).toUpperCase()}`;
++  const numberOnly = !pack.name && !pack.maker && !pack.exp;
++
++  return (
++    <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--text)]">
++      <SubpageHeader />
++
++      <main className="flex-1 px-5 md:px-11 py-10 md:py-14">
++        <div className="max-w-[1100px] mx-auto">
++          {!verdict ? (
++            <div className="bg-[var(--error-bg)] border border-[#F2C2BE] text-[var(--error-fg)] rounded-2xl p-8 space-y-3">
++              <div className="flex items-center gap-3">
++                <XCircle className="w-7 h-7 shrink-0" aria-hidden="true" />
++                <h1 className="text-2xl font-semibold m-0">The check couldn&apos;t run</h1>
++              </div>
++              <p className="text-base m-0">
++                The NAFDAC register data isn&apos;t loaded on this server yet. Run the import step in the README.
++              </p>
++            </div>
++          ) : (
++            <div className="space-y-8">
++              {(() => {
++                const tone = TONE[verdict.status];
++                return (
++                  <section className={`rounded-2xl p-6 md:p-8 border ${tone.box}`}>
++                    <div className="flex items-start gap-4">
++                      <tone.Icon className={`w-9 h-9 shrink-0 mt-0.5 ${tone.icon}`} aria-hidden="true" />
++                      <div className="space-y-2">
++                        <div className="font-mono-code text-xs font-semibold tracking-wider">{tone.label}</div>
++                        <h1 className="text-2xl md:text-3xl font-semibold tracking-tight m-0">{verdict.headline}</h1>
++                        <p className="text-sm md:text-base m-0 max-w-[65ch] opacity-90">{verdict.summary}</p>
++                      </div>
++                    </div>
++                  </section>
++                );
++              })()}
++
++              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
++                <div className="lg:col-span-7 space-y-6">
++                  {verdict.checks.length > 0 && (
++                    <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl overflow-hidden">
++                      <div className="px-6 py-4 border-b border-[var(--border)]">
++                        <h2 className="text-lg font-semibold m-0">Pack compared with the register</h2>
++                      </div>
++                      <ul className="divide-y divide-[var(--border)] m-0 p-0 list-none">
++                        {verdict.checks.map((c) => (
++                          <CheckRow key={c.id} check={c} pack={pack} record={verdict.record} />
++                        ))}
++                      </ul>
++                    </div>
++                  )}
++
++                  {verdict.otherMatches.length > 0 && (
++                    <section className="bg-[var(--error-bg)] border border-[#F2C2BE] rounded-2xl p-6 space-y-3">
++                      <h2 className="text-base font-semibold text-[var(--error-fg)] m-0">
++                        A product with this name is registered under another number
++                      </h2>
++                      <ul className="list-disc space-y-1.5 text-sm m-0 pl-5">
++                        {verdict.otherMatches.map((p) => (
++                          <li key={`${p.nrn}-${p.name}`}>
++                            <span className="font-mono-code font-semibold">{p.nrn}</span> {p.name}
++                            {p.manufacturer ? `, ${p.manufacturer}` : ""}
++                          </li>
++                        ))}
++                      </ul>
++                      <p className="text-sm m-0">
++                        If the number on your pack isn&apos;t one of these, treat the pack as suspect.
++                      </p>
++                    </section>
++                  )}
++
++                  {verdict.status === "not_found" && (
++                    <section className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 space-y-3">
++                      <h2 className="text-base font-semibold m-0">Possible reasons</h2>
++                      <ul className="list-disc text-sm text-[var(--text-muted)] space-y-1.5 pl-5 m-0">
++                        <li>A character was misread or mistyped (check O and 0, I and 1).</li>
++                        <li>The product was registered after our copy of the register was made.</li>
++                        <li>The pack carries a made-up registration number.</li>
++                      </ul>
++                      <div className="flex flex-wrap gap-3 pt-2">
++                        <Link
++                          href="/"
++                          className="inline-flex items-center justify-center px-5 py-3 min-h-[44px] rounded-xl bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-white text-sm font-semibold no-underline"
++                        >
++                          Check the number again
++                        </Link>
++                        <Link
++                          href="/check"
++                          className="inline-flex items-center justify-center px-5 py-3 min-h-[44px] rounded-xl bg-white border border-[var(--border)] text-[var(--text)] text-sm font-semibold no-underline hover:bg-[#F1F5F3]"
++                        >
++                          Scan the pack instead
++                        </Link>
++                      </div>
++                    </section>
++                  )}
++
++                  {verdict.record && <ProductRecord record={verdict.record} />}
++
++                  {verdict.record && (
++                    <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 space-y-4">
++                      <div className="flex items-center gap-2.5">
++                        <ShieldAlert className="w-5 h-5 text-[var(--brand)]" aria-hidden="true" />
++                        <h2 className="text-lg font-semibold m-0">Before you use it</h2>
++                      </div>
++                      <ul className="list-disc space-y-2.5 text-sm text-[var(--text-muted)] pl-5 m-0">
++                        <li>Check that the name, form and strength on your pack match the register entry exactly.</li>
++                        <li>
++                          Look at the seal, hologram and the batch and expiry printing for smudges or signs of
++                          tampering.
++                        </li>
++                        <li>
++                          Buy from a licensed pharmacy. If something looks wrong, show the pack to a pharmacist and
++                          report it to NAFDAC.
++                        </li>
++                      </ul>
++                    </div>
++                  )}
++                </div>
++
++                <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-6">
++                  <Receipt
++                    data={{
++                      checkId,
++                      query: verdict.record?.nrn ?? nrn,
++                      checkedAt,
++                      result: TONE[verdict.status].receipt,
++                      registerEntry: verdict.record ? verdict.record.name : "none",
++                      source: "NAFDAC Greenbook (Apify)",
++                      copied: shortDate(verdict.registerMeta.fetchedAt) ?? "unknown",
++                    }}
++                  />
++                  {verdict.record && (
++                    <AddDetails
++                      nrn={verdict.record.nrn}
++                      productName={pack.name}
++                      manufacturer={pack.maker}
++                      expiry={pack.exp}
++                      batchNumber={pack.batch}
++                      numberOnly={numberOnly}
++                    />
++                  )}
++                  <p className="text-xs text-[var(--text-muted)] m-0 px-1">{NON_AFFILIATION_NOTICE}</p>
++                </div>
++              </div>
++            </div>
++          )}
++        </div>
++      </main>
++
++      <Footer />
++    </div>
++  );
++}
+diff --git a/components/Checker.tsx b/components/Checker.tsx
+deleted file mode 100644
+index dea37e6..0000000
+--- a/components/Checker.tsx
++++ /dev/null
+@@ -1,305 +0,0 @@
+-"use client";
+-
+-import { useRef, useState } from "react";
+-import type { Verdict } from "@/lib/types";
+-import VerdictView from "./VerdictView";
+-
+-interface Fields {
+-  nrn: string;
+-  productName: string;
+-  manufacturer: string;
+-  expiry: string;
+-  batchNumber: string;
+-}
+-
+-const EMPTY: Fields = { nrn: "", productName: "", manufacturer: "", expiry: "", batchNumber: "" };
+-
+-type Stage = "start" | "reading" | "review" | "checking" | "result";
+-
+-/** Phone photos are often 5–12 MB. Shrink to about 1600px on the long side before upload. */
+-async function shrink(file: File): Promise<Blob> {
+-  try {
+-    const bitmap = await createImageBitmap(file);
+-    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+-    const canvas = document.createElement("canvas");
+-    canvas.width = Math.round(bitmap.width * scale);
+-    canvas.height = Math.round(bitmap.height * scale);
+-    canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+-    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.85));
+-    return blob ?? file;
+-  } catch {
+-    return file; // e.g. HEIC on browsers that can't decode it; the server accepts it as is
+-  }
+-}
+-
+-export default function Checker({ registerCount }: { registerCount: number }) {
+-  const [stage, setStage] = useState<Stage>("start");
+-  const [fromPhoto, setFromPhoto] = useState(false);
+-  const [preview, setPreview] = useState<string | null>(null);
+-  const [fields, setFields] = useState<Fields>(EMPTY);
+-  const [readNote, setReadNote] = useState<string | null>(null);
+-  const [error, setError] = useState<string | null>(null);
+-  const [verdict, setVerdict] = useState<Verdict | null>(null);
+-  const fileInput = useRef<HTMLInputElement>(null);
+-  const topRef = useRef<HTMLDivElement>(null);
+-
+-  function reset() {
+-    if (preview) URL.revokeObjectURL(preview);
+-    setStage("start");
+-    setFromPhoto(false);
+-    setPreview(null);
+-    setFields(EMPTY);
+-    setReadNote(null);
+-    setError(null);
+-    setVerdict(null);
+-    if (fileInput.current) fileInput.current.value = "";
+-  }
+-
+-  async function onPhoto(file: File | undefined) {
+-    if (!file) return;
+-    setError(null);
+-    setReadNote(null);
+-    setFromPhoto(true);
+-    if (preview) URL.revokeObjectURL(preview);
+-    setPreview(URL.createObjectURL(file));
+-    setStage("reading");
+-
+-    try {
+-      const blob = await shrink(file);
+-      const body = new FormData();
+-      body.append("image", blob, blob === file ? file.name : "pack.jpg");
+-      const res = await fetch("/api/extract", { method: "POST", body });
+-      const data = await res.json();
+-      if (!res.ok) throw new Error(data.error ?? "Couldn't read the photo.");
+-
+-      setFields({
+-        nrn: data.nrn ?? "",
+-        productName: data.productName ?? "",
+-        manufacturer: data.manufacturer ?? "",
+-        expiry: data.expiry ?? "",
+-        batchNumber: data.batchNumber ?? "",
+-      });
+-      if (!data.readable) {
+-        setReadNote("The photo was hard to read. Fill in what you can see on the pack, or try another photo.");
+-      } else if (!data.nrn) {
+-        setReadNote("We couldn't find the NAFDAC number. Look for “NAFDAC Reg. No” on the pack and type it in.");
+-      } else {
+-        setReadNote(data.note ?? null);
+-      }
+-      setStage("review");
+-    } catch (e) {
+-      setError(e instanceof Error ? e.message : "Couldn't read the photo.");
+-      setStage("review");
+-    }
+-  }
+-
+-  async function onCheck(e: React.FormEvent) {
+-    e.preventDefault();
+-    setError(null);
+-    setStage("checking");
+-    try {
+-      const res = await fetch("/api/verify", {
+-        method: "POST",
+-        headers: { "Content-Type": "application/json" },
+-        body: JSON.stringify(fields),
+-      });
+-      const data = await res.json();
+-      if (!res.ok) throw new Error(data.error ?? "The check didn't go through.");
+-      setVerdict(data);
+-      setStage("result");
+-      requestAnimationFrame(() => topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+-    } catch (err) {
+-      setError(err instanceof Error ? err.message : "The check didn't go through.");
+-      setStage("review");
+-    }
+-  }
+-
+-  function set<K extends keyof Fields>(key: K, value: string) {
+-    setFields((f) => ({ ...f, [key]: value }));
+-  }
+-
+-  if (registerCount === 0) {
+-    return (
+-      <p className="rounded-lg border border-rule bg-slip p-4">
+-        The NAFDAC register hasn&apos;t been loaded on this server yet, so checks can&apos;t run. Run the import step in
+-        the README.
+-      </p>
+-    );
+-  }
+-
+-  return (
+-    <div ref={topRef} className="scroll-mt-6">
+-      {stage === "start" && (
+-        <div>
+-          <label className="viewfinder flex min-h-56 cursor-pointer flex-col items-center justify-center rounded-xl border border-rule bg-slip px-6 py-10 text-center hover:bg-pharm-wash focus-within:outline-3 focus-within:outline-pharm">
+-            <span className="vf-b" />
+-            <svg
+-              width="40"
+-              height="40"
+-              viewBox="0 0 24 24"
+-              fill="none"
+-              stroke="#0b6e4f"
+-              strokeWidth="1.8"
+-              aria-hidden="true"
+-            >
+-              <path d="M4 8h3l2-3h6l2 3h3v11H4z" strokeLinejoin="round" />
+-              <circle cx="12" cy="13" r="3.5" />
+-            </svg>
+-            <span className="mt-3 text-lg font-bold">Take or choose a photo of the pack</span>
+-            <span className="mt-1 text-sm text-ink-soft">Get the NAFDAC number and expiry date in the shot</span>
+-            <input
+-              ref={fileInput}
+-              type="file"
+-              accept="image/*"
+-              capture="environment"
+-              className="sr-only"
+-              onChange={(e) => onPhoto(e.target.files?.[0])}
+-            />
+-          </label>
+-          <button
+-            type="button"
+-            onClick={() => {
+-              setFromPhoto(false);
+-              setStage("review");
+-            }}
+-            className="mt-4 w-full rounded-lg px-4 py-3 font-bold text-pharm underline decoration-2 underline-offset-4 hover:text-pharm-deep"
+-          >
+-            Type the NAFDAC number instead
+-          </button>
+-        </div>
+-      )}
+-
+-      {stage === "reading" && (
+-        <div className="flex items-center gap-4 rounded-xl border border-rule bg-slip p-4" role="status">
+-          {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview, nothing to optimise */}
+-          {preview && <img src={preview} alt="" className="h-20 w-20 rounded-md object-cover" />}
+-          <div>
+-            <p className="font-bold">Reading the pack…</p>
+-            <p className="text-sm text-ink-soft">This takes a few seconds.</p>
+-          </div>
+-        </div>
+-      )}
+-
+-      {(stage === "review" || stage === "checking") && (
+-        <form onSubmit={onCheck} className="rounded-xl border border-rule bg-slip p-5">
+-          {fromPhoto && preview && (
+-            <div className="mb-5 flex items-start gap-4">
+-              {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview, nothing to optimise */}
+-              <img src={preview} alt="Your photo of the pack" className="h-24 w-24 shrink-0 rounded-md object-cover" />
+-              <div>
+-                <p className="font-bold">Check what we read</p>
+-                <p className="text-sm text-ink-soft">
+-                  Compare each field with the pack and fix anything that&apos;s wrong.
+-                </p>
+-              </div>
+-            </div>
+-          )}
+-          {!fromPhoto && (
+-            <p className="mb-5 text-ink-soft">
+-              Copy the details from the pack. Only the NAFDAC number is required, but adding the name lets us check the
+-              number belongs to this product.
+-            </p>
+-          )}
+-
+-          {readNote && <p className="mb-4 rounded-md bg-amber-wash px-3 py-2 text-sm text-amber">{readNote}</p>}
+-          {error && (
+-            <p className="mb-4 rounded-md bg-danger-wash px-3 py-2 text-sm text-danger" role="alert">
+-              {error}
+-            </p>
+-          )}
+-
+-          <div className="space-y-4">
+-            <Field
+-              label="NAFDAC number"
+-              hint='For example "A4-1234"'
+-              value={fields.nrn}
+-              onChange={(v) => set("nrn", v)}
+-              required
+-              mono
+-              autoCapitalize="characters"
+-            />
+-            <Field
+-              label="Product name"
+-              hint="As printed, with strength"
+-              value={fields.productName}
+-              onChange={(v) => set("productName", v)}
+-            />
+-            <Field label="Manufacturer" value={fields.manufacturer} onChange={(v) => set("manufacturer", v)} />
+-            <div className="grid grid-cols-2 gap-4">
+-              <Field
+-                label="Expiry date"
+-                placeholder="12/2027"
+-                value={fields.expiry}
+-                onChange={(v) => set("expiry", v)}
+-              />
+-              <Field label="Batch number" value={fields.batchNumber} onChange={(v) => set("batchNumber", v)} mono />
+-            </div>
+-          </div>
+-
+-          <button
+-            type="submit"
+-            disabled={stage === "checking"}
+-            className="mt-6 w-full rounded-lg bg-pharm px-4 py-3.5 text-lg font-bold text-white hover:bg-pharm-deep disabled:opacity-60"
+-          >
+-            {stage === "checking" ? "Checking…" : "Check against the register"}
+-          </button>
+-          <button
+-            type="button"
+-            onClick={reset}
+-            className="mt-2 w-full px-4 py-2 text-ink-soft underline underline-offset-4"
+-          >
+-            Start again
+-          </button>
+-        </form>
+-      )}
+-
+-      {stage === "result" && verdict && (
+-        <>
+-          <VerdictView verdict={verdict} pack={fields} />
+-          <button
+-            type="button"
+-            onClick={reset}
+-            className="mt-6 w-full rounded-lg border-2 border-pharm px-4 py-3 font-bold text-pharm hover:bg-pharm-wash"
+-          >
+-            Check another pack
+-          </button>
+-        </>
+-      )}
+-    </div>
+-  );
+-}
+-
+-function Field(props: {
+-  label: string;
+-  hint?: string;
+-  value: string;
+-  onChange: (v: string) => void;
+-  required?: boolean;
+-  mono?: boolean;
+-  autoCapitalize?: string;
+-  placeholder?: string;
+-}) {
+-  return (
+-    <label className="block">
+-      <span className="flex items-baseline justify-between gap-2">
+-        <span className="font-bold">
+-          {props.label}
+-          {props.required && <span className="text-danger"> *</span>}
+-        </span>
+-        {props.hint && <span className="text-sm text-ink-soft">{props.hint}</span>}
+-      </span>
+-      <input
+-        value={props.value}
+-        onChange={(e) => props.onChange(e.target.value)}
+-        required={props.required}
+-        autoCapitalize={props.autoCapitalize}
+-        placeholder={props.placeholder}
+-        autoComplete="off"
+-        spellCheck={false}
+-        className={`mt-1 w-full rounded-md border border-rule bg-paper px-3 py-2.5 text-lg focus:border-pharm focus:bg-white focus:outline-none ${
+-          props.mono ? "nrn" : ""
+-        }`}
+-      />
+-    </label>
+-  );
+-}
+diff --git a/components/VerdictView.tsx b/components/VerdictView.tsx
+deleted file mode 100644
+index 81d56c5..0000000
+--- a/components/VerdictView.tsx
++++ /dev/null
+@@ -1,167 +0,0 @@
+-import { formatIsoDate } from "@/lib/expiry";
+-import type { Check, CheckResult, Product, Verdict, VerdictStatus } from "@/lib/types";
+-
+-interface PackFields {
+-  nrn: string;
+-  productName: string;
+-  manufacturer: string;
+-  expiry: string;
+-  batchNumber: string;
+-}
+-
+-const TONE: Record<VerdictStatus, { band: string; text: string; word: string }> = {
+-  match: { band: "bg-pharm", text: "text-white", word: "Match" },
+-  caution: { band: "bg-amber-wash", text: "text-amber", word: "Caution" },
+-  danger: { band: "bg-danger", text: "text-white", word: "Warning" },
+-  not_found: { band: "bg-danger", text: "text-white", word: "Not found" },
+-  invalid: { band: "bg-amber-wash", text: "text-amber", word: "Missing details" },
+-};
+-
+-const MARK: Record<CheckResult, { label: string; color: string; path: string }> = {
+-  pass: { label: "Matches", color: "#0b6e4f", path: "M7 12.5l3.2 3.2L17 9" },
+-  warn: { label: "Warning", color: "#8a5300", path: "M12 7.5v6M12 16.5v.5" },
+-  fail: { label: "Problem", color: "#a8231b", path: "M8.5 8.5l7 7M15.5 8.5l-7 7" },
+-  skip: { label: "Not checked", color: "#7d918a", path: "M8 12h8" },
+-};
+-
+-function Mark({ result }: { result: CheckResult }) {
+-  const m = MARK[result];
+-  return (
+-    <svg width="26" height="26" viewBox="0 0 24 24" className="shrink-0" role="img" aria-label={m.label}>
+-      <circle cx="12" cy="12" r="10.5" fill="none" stroke={m.color} strokeWidth="1.8" />
+-      <path d={m.path} fill="none" stroke={m.color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+-    </svg>
+-  );
+-}
+-
+-/** What the pack said and what the register says, for the checks that compare the two. */
+-function sides(check: Check, pack: PackFields, record: Product | null): [string | null, string | null] | null {
+-  switch (check.id) {
+-    case "number":
+-      return [pack.nrn || null, record?.nrn ?? "Not listed"];
+-    case "name":
+-      return [pack.productName || null, record?.name ?? null];
+-    case "manufacturer":
+-      return [pack.manufacturer || null, record?.manufacturer ?? record?.applicant ?? null];
+-    default:
+-      return null;
+-  }
+-}
+-
+-function Row({ check, pack, record }: { check: Check; pack: PackFields; record: Product | null }) {
+-  const pair = sides(check, pack, record);
+-  return (
+-    <li className="flex gap-3 border-t border-rule py-4 first:border-t-0">
+-      <Mark result={check.result} />
+-      <div className="min-w-0 flex-1">
+-        <p className="font-bold">{check.label}</p>
+-        {pair && (check.result !== "skip" || pair[1]) && (
+-          <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm">
+-            <dt className="text-ink-soft">Pack</dt>
+-            <dd className={`break-words ${check.id === "number" ? "nrn" : ""}`}>{pair[0] ?? "Not given"}</dd>
+-            <dt className="text-ink-soft">Register</dt>
+-            <dd className={`break-words ${check.id === "number" ? "nrn" : ""}`}>{pair[1] ?? "Not listed"}</dd>
+-          </dl>
+-        )}
+-        <p className="mt-1.5 text-sm text-ink-soft">{check.detail}</p>
+-      </div>
+-    </li>
+-  );
+-}
+-
+-function RecordDetails({ record }: { record: Product }) {
+-  const rows: Array<[string, string | null]> = [
+-    ["Product", record.name],
+-    ["Manufacturer", record.manufacturer],
+-    [
+-      "Applicant",
+-      record.applicant && record.applicant.toLowerCase() !== record.manufacturer?.toLowerCase()
+-        ? record.applicant
+-        : null,
+-    ],
+-    ["Active ingredients", record.ingredients.join(", ") || null],
+-    ["Strength", record.strength],
+-    ["Form", record.dosageForm],
+-    ["Pack size", record.packSize],
+-    ["Made in", record.manufacturerCountry ? titleCase(record.manufacturerCountry) : null],
+-    [
+-      "Registered",
+-      record.approvedAt && record.expiresAt
+-        ? `${formatIsoDate(record.approvedAt)} to ${formatIsoDate(record.expiresAt)}`
+-        : record.approvedAt
+-          ? formatIsoDate(record.approvedAt)
+-          : null,
+-    ],
+-  ];
+-  const shown = rows.filter((r): r is [string, string] => !!r[1]);
+-  if (!shown.length) return null;
+-  return (
+-    <section className="mt-6">
+-      <h3 className="font-bold">On the register for {record.nrn}</h3>
+-      <p className="text-sm text-ink-soft">Compare these with the pack and the leaflet inside.</p>
+-      <dl className="mt-3 divide-y divide-rule rounded-lg border border-rule bg-slip">
+-        {shown.map(([k, v]) => (
+-          <div key={k} className="grid grid-cols-[9rem_1fr] gap-3 px-4 py-2.5 text-sm">
+-            <dt className="text-ink-soft">{k}</dt>
+-            <dd className="break-words">{v}</dd>
+-          </div>
+-        ))}
+-      </dl>
+-      {record.detailUrl?.startsWith("https://greenbook.nafdac.gov.ng") && (
+-        <a
+-          href={record.detailUrl}
+-          target="_blank"
+-          rel="noopener noreferrer"
+-          className="mt-3 inline-block font-bold text-pharm underline underline-offset-4"
+-        >
+-          See this entry on the NAFDAC Greenbook
+-        </a>
+-      )}
+-    </section>
+-  );
+-}
+-
+-function titleCase(s: string) {
+-  return s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+-}
+-
+-export default function VerdictView({ verdict, pack }: { verdict: Verdict; pack: PackFields }) {
+-  const tone = TONE[verdict.status];
+-  return (
+-    <article className="stamp-in" aria-live="polite">
+-      <div className="overflow-hidden rounded-xl border border-rule bg-slip shadow-[0_1px_0_#c8d5cf]">
+-        <div className={`${tone.band} ${tone.text} px-5 pt-4 pb-5`}>
+-          <p className="text-sm font-bold opacity-90">{tone.word}</p>
+-          <h2 className="mt-0.5 text-2xl leading-tight font-bold">{verdict.headline}</h2>
+-        </div>
+-        <div className="perforated">
+-          <p className="px-5 pt-3 text-[1.0625rem]">{verdict.summary}</p>
+-          {verdict.checks.length > 0 && (
+-            <ul className="mt-2 px-5 pb-2">
+-              {verdict.checks.map((c) => (
+-                <Row key={c.id} check={c} pack={pack} record={verdict.record} />
+-              ))}
+-            </ul>
+-          )}
+-        </div>
+-      </div>
+-
+-      {verdict.otherMatches.length > 0 && (
+-        <section className="mt-6 rounded-lg border-2 border-danger/40 bg-danger-wash p-4">
+-          <h3 className="font-bold text-danger">A product with this name is registered under another number</h3>
+-          <ul className="mt-2 space-y-1 text-sm">
+-            {verdict.otherMatches.map((p) => (
+-              <li key={`${p.nrn}-${p.name}`}>
+-                <span className="nrn font-bold">{p.nrn}</span> {p.name}
+-                {p.manufacturer ? `, ${p.manufacturer}` : ""}
+-              </li>
+-            ))}
+-          </ul>
+-          <p className="mt-2 text-sm">If the pack shows a different number from these, treat it as suspect.</p>
+-        </section>
+-      )}
+-
+-      {verdict.record && <RecordDetails record={verdict.record} />}
+-    </article>
+-  );
+-}
+diff --git a/components/check/PackScanner.tsx b/components/check/PackScanner.tsx
+new file mode 100644
+index 0000000..8ecc7e4
+--- /dev/null
++++ b/components/check/PackScanner.tsx
+@@ -0,0 +1,264 @@
++"use client";
++
++import { useRef, useState, type FormEvent } from "react";
++import { useRouter } from "next/navigation";
++import { Camera, RotateCcw } from "lucide-react";
++import { cleanNrn } from "@/lib/nrn";
++import { resultHref } from "@/lib/site";
++
++interface Fields {
++  nrn: string;
++  productName: string;
++  manufacturer: string;
++  expiry: string;
++  batchNumber: string;
++}
++
++const EMPTY: Fields = { nrn: "", productName: "", manufacturer: "", expiry: "", batchNumber: "" };
++
++type Stage = "start" | "reading" | "review";
++
++/** Phone photos are often 5–12 MB. Shrink to about 1600px on the long side before upload. */
++async function shrink(file: File): Promise<Blob> {
++  try {
++    const bitmap = await createImageBitmap(file);
++    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
++    const canvas = document.createElement("canvas");
++    canvas.width = Math.round(bitmap.width * scale);
++    canvas.height = Math.round(bitmap.height * scale);
++    canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
++    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.85));
++    return blob ?? file;
++  } catch {
++    return file; // e.g. HEIC on browsers that can't decode it; the server accepts it as is
++  }
++}
++
++export function PackScanner() {
++  const router = useRouter();
++  const [stage, setStage] = useState<Stage>("start");
++  const [preview, setPreview] = useState<string | null>(null);
++  const [fields, setFields] = useState<Fields>(EMPTY);
++  const [note, setNote] = useState<string | null>(null);
++  const [error, setError] = useState<string | null>(null);
++  const [submitting, setSubmitting] = useState(false);
++  const fileInput = useRef<HTMLInputElement>(null);
++
++  function reset() {
++    if (preview) URL.revokeObjectURL(preview);
++    setStage("start");
++    setPreview(null);
++    setFields(EMPTY);
++    setNote(null);
++    setError(null);
++    if (fileInput.current) fileInput.current.value = "";
++  }
++
++  async function onPhoto(file: File | undefined) {
++    if (!file) return;
++    setError(null);
++    setNote(null);
++    if (preview) URL.revokeObjectURL(preview);
++    setPreview(URL.createObjectURL(file));
++    setStage("reading");
++
++    try {
++      const blob = await shrink(file);
++      const body = new FormData();
++      body.append("image", blob, blob === file ? file.name : "pack.jpg");
++      const res = await fetch("/api/extract", { method: "POST", body });
++      const data = await res.json();
++      if (!res.ok) throw new Error(data.error ?? "Couldn't read the photo.");
++
++      setFields({
++        nrn: data.nrn ?? "",
++        productName: data.productName ?? "",
++        manufacturer: data.manufacturer ?? "",
++        expiry: data.expiry ?? "",
++        batchNumber: data.batchNumber ?? "",
++      });
++      if (!data.readable) {
++        setNote("The photo was hard to read. Fill in what you can see on the pack, or try another photo.");
++      } else if (!data.nrn) {
++        setNote("The NAFDAC number wasn't found. Look for “NAFDAC Reg. No” on the pack and type it in.");
++      } else {
++        setNote(data.note ?? null);
++      }
++    } catch (e) {
++      setError(e instanceof Error ? e.message : "Couldn't read the photo.");
++    }
++    setStage("review");
++  }
++
++  function onCheck(e: FormEvent) {
++    e.preventDefault();
++    const nrn = cleanNrn(fields.nrn);
++    if (!nrn) {
++      setError('Enter the NAFDAC number as printed on the pack, for example "A4-1234".');
++      return;
++    }
++    setSubmitting(true);
++    router.push(resultHref({ ...fields, nrn }));
++  }
++
++  function set<K extends keyof Fields>(key: K, value: string) {
++    setFields((f) => ({ ...f, [key]: value }));
++  }
++
++  return (
++    <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-5 md:p-8">
++      {stage === "start" && (
++        <div className="space-y-4">
++          <label className="viewfinder flex min-h-[260px] cursor-pointer flex-col items-center justify-center rounded-xl border border-[var(--border)] bg-[#F1F5F3] px-6 py-10 text-center hover:bg-[var(--brand-soft)] transition-colors focus-within:outline-2 focus-within:outline-[var(--brand)]">
++            <span className="vf-b" />
++            <Camera className="w-10 h-10 text-[var(--brand)]" aria-hidden="true" />
++            <span className="mt-3 text-lg font-semibold text-[var(--text)]">Take or choose a photo of the pack</span>
++            <span className="mt-1 text-sm text-[var(--text-muted)]">
++              Get the NAFDAC number and expiry date in the shot
++            </span>
++            <input
++              ref={fileInput}
++              type="file"
++              accept="image/*"
++              capture="environment"
++              className="sr-only"
++              onChange={(e) => onPhoto(e.target.files?.[0])}
++            />
++          </label>
++          <button
++            type="button"
++            onClick={() => setStage("review")}
++            className="w-full min-h-[44px] rounded-lg bg-transparent border-0 text-sm font-medium text-[var(--brand)] hover:text-[var(--brand-hover)] underline underline-offset-4 cursor-pointer"
++          >
++            Type the details instead
++          </button>
++        </div>
++      )}
++
++      {stage === "reading" && (
++        <div className="flex items-center gap-4" role="status">
++          {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview, nothing to optimise */}
++          {preview && <img src={preview} alt="" className="h-20 w-20 rounded-lg object-cover" />}
++          <div className="space-y-2 flex-1">
++            <p className="font-semibold m-0">Reading the pack…</p>
++            <div className="h-3 w-48 max-w-full bg-[#E4ECE9] rounded animate-pulse" />
++            <div className="h-3 w-32 bg-[#EDF3F1] rounded animate-pulse" />
++          </div>
++        </div>
++      )}
++
++      {stage === "review" && (
++        <form onSubmit={onCheck} noValidate>
++          {preview ? (
++            <div className="mb-6 flex items-start gap-4">
++              {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview, nothing to optimise */}
++              <img src={preview} alt="Your photo of the pack" className="h-24 w-24 shrink-0 rounded-lg object-cover" />
++              <div>
++                <h2 className="text-lg font-semibold m-0">Check what was read</h2>
++                <p className="text-sm text-[var(--text-muted)] mt-1 mb-0">
++                  Compare each field with the pack and fix anything that&apos;s wrong.
++                </p>
++              </div>
++            </div>
++          ) : (
++            <div className="mb-6">
++              <h2 className="text-lg font-semibold m-0">Copy the details from the pack</h2>
++              <p className="text-sm text-[var(--text-muted)] mt-1 mb-0">
++                Only the NAFDAC number is required. Adding the name lets RxVerify check the number belongs to this
++                product.
++              </p>
++            </div>
++          )}
++
++          {note && (
++            <p className="mb-4 rounded-lg bg-[var(--warning-bg)] text-[var(--warning-fg)] px-4 py-3 text-sm">{note}</p>
++          )}
++          {error && (
++            <p className="mb-4 rounded-lg bg-[var(--error-bg)] text-[var(--error-fg)] px-4 py-3 text-sm" role="alert">
++              {error}
++            </p>
++          )}
++
++          <div className="space-y-4">
++            <Field
++              label="NAFDAC number"
++              hint='e.g. "A4-1234"'
++              value={fields.nrn}
++              onChange={(v) => set("nrn", v)}
++              mono
++              required
++            />
++            <Field
++              label="Product name"
++              hint="As printed, with strength"
++              value={fields.productName}
++              onChange={(v) => set("productName", v)}
++            />
++            <Field label="Manufacturer" value={fields.manufacturer} onChange={(v) => set("manufacturer", v)} />
++            <div className="grid grid-cols-2 gap-4">
++              <Field
++                label="Expiry date"
++                placeholder="12/2027"
++                value={fields.expiry}
++                onChange={(v) => set("expiry", v)}
++                mono
++              />
++              <Field label="Batch number" value={fields.batchNumber} onChange={(v) => set("batchNumber", v)} mono />
++            </div>
++          </div>
++
++          <div className="mt-6 flex flex-wrap gap-3">
++            <button
++              type="submit"
++              disabled={submitting}
++              className="inline-flex items-center justify-center px-5 py-3 min-h-[48px] rounded-xl bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-white text-base font-semibold border-0 cursor-pointer disabled:opacity-60 transition-colors"
++            >
++              {submitting ? "Checking…" : "Check against the register"}
++            </button>
++            <button
++              type="button"
++              onClick={reset}
++              className="inline-flex items-center gap-2 px-4 py-3 min-h-[48px] rounded-xl bg-white border border-[var(--border)] text-[var(--text)] text-sm font-medium cursor-pointer hover:bg-[#F1F5F3]"
++            >
++              <RotateCcw className="w-4 h-4" aria-hidden="true" />
++              Start again
++            </button>
++          </div>
++        </form>
++      )}
++    </div>
++  );
++}
++
++function Field(props: {
++  label: string;
++  hint?: string;
++  placeholder?: string;
++  value: string;
++  onChange: (v: string) => void;
++  required?: boolean;
++  mono?: boolean;
++}) {
++  return (
++    <label className="block">
++      <span className="flex items-baseline justify-between gap-2">
++        <span className="text-sm font-semibold text-[var(--text)]">
++          {props.label}
++          {props.required && <span className="text-[var(--error-fg)]"> *</span>}
++        </span>
++        {props.hint && <span className="text-xs text-[var(--text-muted)]">{props.hint}</span>}
++      </span>
++      <input
++        value={props.value}
++        onChange={(e) => props.onChange(e.target.value)}
++        required={props.required}
++        placeholder={props.placeholder}
++        autoComplete="off"
++        spellCheck={false}
++        className={`mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-base text-[var(--text)] focus:border-[var(--brand)] focus:bg-white focus:outline-none ${
++          props.mono ? "font-mono-code tracking-wide uppercase" : ""
++        }`}
++      />
++    </label>
++  );
++}
+diff --git a/components/landing/FindNumber.tsx b/components/landing/FindNumber.tsx
+new file mode 100644
+index 0000000..fd63c41
+--- /dev/null
++++ b/components/landing/FindNumber.tsx
+@@ -0,0 +1,75 @@
++export function FindNumber() {
++  return (
++    <section id="find" className="py-16 md:py-24 px-5 md:px-11 bg-[var(--bg)] text-[var(--text)]">
++      <div className="max-w-[1200px] mx-auto">
++        <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 md:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
++          {/* CSS-drawn medicine pack diagram */}
++          <div className="lg:col-span-5 flex items-center justify-center bg-[#F1F5F3] border border-[var(--border)] rounded-xl p-6 md:p-8 min-h-[260px]">
++            <div
++              role="img"
++              aria-label="Medicine carton showing NAFDAC Reg. No. A4-1234 printed near batch and expiry details"
++              className="w-full max-w-[290px] bg-white border border-[#C6D4CE] rounded-lg p-5 shadow-sm"
++            >
++              <div className="flex items-center justify-between pb-3 border-b border-[#E7EEEC]">
++                <div className="space-y-1.5">
++                  <div className="h-2.5 w-28 bg-[#0E1B17] rounded-sm" />
++                  <div className="h-2 w-20 bg-[#9EB0A9] rounded-sm" />
++                </div>
++                <div className="w-8 h-8 rounded bg-[var(--brand-soft)] border border-[#BBD8CC] flex items-center justify-center font-mono-code text-[10px] font-semibold text-[var(--brand)]">
++                  Rx
++                </div>
++              </div>
++
++              <div className="mt-4 space-y-2 text-[11px] font-mono-code text-[var(--text-muted)]">
++                <div className="flex justify-between">
++                  <span>BATCH NO.</span>
++                  <span className="text-[var(--text)]">BN2604A</span>
++                </div>
++                <div className="flex justify-between">
++                  <span>EXP. DATE</span>
++                  <span className="text-[var(--text)]">03/2028</span>
++                </div>
++              </div>
++
++              <div className="mt-4 border-2 border-dashed border-[var(--brand)] rounded-md bg-[var(--brand-soft)] px-3 py-2.5">
++                <div className="font-mono-code text-[11px] text-[var(--brand)] font-medium">NAFDAC Reg. No.</div>
++                <div className="font-mono-code text-lg font-semibold text-[var(--text)] tracking-wide mt-0.5">
++                  A4-1234
++                </div>
++              </div>
++            </div>
++          </div>
++
++          {/* Copy and two short tips */}
++          <div className="lg:col-span-7 space-y-6">
++            <div>
++              <h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-[var(--text)] text-balance">
++                Where to find the number
++              </h2>
++              <p className="mt-3 text-base text-[var(--text-muted)] leading-relaxed max-w-[60ch]">
++                Look on the outer carton or along the back edge of a blister strip for the printed registration code.
++              </p>
++            </div>
++
++            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2">
++              <div className="bg-[var(--bg)] border border-[var(--border)] rounded-xl p-5">
++                <h3 className="text-base font-semibold text-[var(--text)]">Near the batch and expiry date</h3>
++                <p className="mt-2 text-sm text-[var(--text-muted)] leading-relaxed">
++                  Manufacturers usually print the registration number beside the batch number, manufacturing date, and
++                  expiry block.
++                </p>
++              </div>
++              <div className="bg-[var(--bg)] border border-[var(--border)] rounded-xl p-5">
++                <h3 className="text-base font-semibold text-[var(--text)]">Spaces and dashes don&apos;t matter</h3>
++                <p className="mt-2 text-sm text-[var(--text-muted)] leading-relaxed">
++                  Some packs print the number with spaces or without a hyphen. Type it as printed, or photograph the
++                  pack and RxVerify reads it for you.
++                </p>
++              </div>
++            </div>
++          </div>
++        </div>
++      </div>
++    </section>
++  );
++}
+diff --git a/components/landing/Hero.tsx b/components/landing/Hero.tsx
+new file mode 100644
+index 0000000..bc745c7
+--- /dev/null
++++ b/components/landing/Hero.tsx
+@@ -0,0 +1,434 @@
++"use client";
++
++import { useEffect, useRef, useState, type CSSProperties } from "react";
++import { HeroCapsule } from "./HeroCapsule";
++import { Loader } from "./Loader";
++import { Navbar } from "./Navbar";
++import { VerifyForm } from "./VerifyForm";
++
++function SqArrowIcon() {
++  return (
++    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
++      <path d="M6 14 14 6M7 6h7v7" stroke="var(--ink)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
++    </svg>
++  );
++}
++
++const WORD_DELAYS_MS = [1450, 1750, 1950, 2100, 2250, 2450, 2600];
++
++export function Hero() {
++  const verifyInputRef = useRef<HTMLInputElement | null>(null);
++  const [reducedMotion, setReducedMotion] = useState(false);
++  const [started, setStarted] = useState(false);
++  const [loaderCollapsing, setLoaderCollapsing] = useState(false);
++  const [loaderVisible, setLoaderVisible] = useState(true);
++  const [wordsRevealed, setWordsRevealed] = useState(false);
++  const [uiRevealed, setUiRevealed] = useState(false);
++  const [ruleRevealed, setRuleRevealed] = useState(false);
++  const [capsuleActive, setCapsuleActive] = useState(false);
++
++  useEffect(() => {
++    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
++      setReducedMotion(true);
++      setStarted(true);
++      setLoaderVisible(false);
++      setWordsRevealed(true);
++      setUiRevealed(true);
++      setRuleRevealed(true);
++      setCapsuleActive(true);
++    }
++  }, []);
++
++  useEffect(() => {
++    if (reducedMotion) {
++      document.documentElement.classList.remove("js-intro");
++      return;
++    }
++
++    document.documentElement.classList.add("js-intro");
++    let hasStarted = false;
++    const timers: number[] = [];
++
++    const beginIntro = () => {
++      if (hasStarted) return;
++      hasStarted = true;
++      setStarted(true);
++
++      // 1050ms: Loader collapses downward + capsule animation begins
++      timers.push(
++        window.setTimeout(() => {
++          setLoaderCollapsing(true);
++          setCapsuleActive(true);
++        }, 1050),
++      );
++
++      // Remove loader after collapse completes (1050 + 600ms)
++      timers.push(
++        window.setTimeout(() => {
++          setLoaderVisible(false);
++        }, 1680),
++      );
++
++      // Trigger headline words & UI elements & divider transitions
++      timers.push(
++        window.setTimeout(() => {
++          setWordsRevealed(true);
++          setUiRevealed(true);
++          setRuleRevealed(true);
++        }, 50),
++      );
++
++      // Clean up js-intro once the last animation finishes (2600 + 700ms = 3300ms)
++      timers.push(
++        window.setTimeout(() => {
++          document.documentElement.classList.remove("js-intro");
++        }, 3400),
++      );
++    };
++
++    const fontRace = Promise.race([
++      document.fonts?.ready ?? Promise.resolve(),
++      new Promise<void>((resolve) => window.setTimeout(resolve, 1200)),
++    ]);
++    void fontRace.then(beginIntro);
++
++    const failsafe = window.setTimeout(beginIntro, 2500);
++    timers.push(failsafe);
++
++    return () => {
++      timers.forEach((id) => window.clearTimeout(id));
++      document.documentElement.classList.remove("js-intro");
++    };
++  }, [reducedMotion]);
++
++  const wordStyle = (index: number): CSSProperties => {
++    if (reducedMotion) return {};
++    return {
++      transform: started && wordsRevealed ? "translateY(0)" : "translateY(112%)",
++      transition: `transform 700ms var(--ease) ${WORD_DELAYS_MS[index]}ms`,
++    };
++  };
++
++  // UI stagger: logo (0), nav (1), inline card (2), pack card (3), stat 1 (4), separator (5), stat 2 (6), copy (7), verify form (8)
++  const fadeStyle = (index: number): CSSProperties => {
++    if (reducedMotion) return {};
++    const delay = 1700 + index * 80;
++    return {
++      opacity: started && uiRevealed ? 1 : 0,
++      transform: started && uiRevealed ? "translateY(0)" : "translateY(14px)",
++      transition: `opacity 800ms var(--ease) ${delay}ms, transform 800ms var(--ease) ${delay}ms`,
++    };
++  };
++
++  const ruleStyle: CSSProperties = reducedMotion
++    ? {}
++    : {
++        transform: started && ruleRevealed ? "scaleX(1)" : "scaleX(0)",
++        transition: "transform 900ms var(--ease-io) 2050ms",
++      };
++
++  const scrollToSection = (id: string) => {
++    const el = document.getElementById(id);
++    if (el) el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
++  };
++
++  const focusVerifyInput = () => {
++    verifyInputRef.current?.focus();
++    verifyInputRef.current?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
++  };
++
++  return (
++    <>
++      <Loader collapsing={loaderCollapsing} visible={loaderVisible} />
++
++      <section className="hero" aria-label="Medicine verification hero">
++        <HeroCapsule active={capsuleActive} />
++        <div className="hero-shade" aria-hidden="true" />
++
++        <Navbar logoFadeStyle={fadeStyle(0)} navFadeStyle={fadeStyle(1)} onVerifyClick={focusVerifyInput} />
++
++        {/* Headline (difference blend) */}
++        <h1 className="hero-head" aria-label="Verify every medicine before you take it.">
++          <span className="hl-line">
++            <span className="w">
++              <span style={{ color: "var(--mint)", ...wordStyle(0) }}>Verify</span>
++            </span>
++          </span>
++          <span className="hl-line hl-line-2">
++            <span className="w">
++              <span style={wordStyle(1)}>Every</span>
++            </span>
++            <span className="sp" aria-hidden="true" />
++            <span className="w">
++              <span style={wordStyle(2)}>Medicine</span>
++            </span>
++            <span className="sp" aria-hidden="true" />
++            <span className="w">
++              <span style={wordStyle(3)}>Before</span>
++            </span>
++          </span>
++          <span className="hl-line">
++            <span className="w">
++              <span style={wordStyle(4)}>You</span>
++            </span>
++            <span className="sp" aria-hidden="true" />
++            <span className="w">
++              <span style={wordStyle(5)}>Take</span>
++            </span>
++            <span className="sp" aria-hidden="true" />
++            <span className="w">
++              <span style={wordStyle(6)}>It.</span>
++            </span>
++          </span>
++        </h1>
++
++        {/* Inline card (right of line 3 on desktop, above form on mobile) */}
++        <div
++          className="fade flex items-center overflow-hidden max-[820px]:!left-[20px] max-[820px]:!right-[20px] max-[820px]:!top-auto max-[820px]:!bottom-[230px] max-[820px]:!w-auto max-[820px]:!h-[72px] max-[820px]:!rounded-[10px]"
++          style={{
++            position: "absolute",
++            left: "calc(645 * var(--u))",
++            top: "calc(473 * var(--u))",
++            width: "calc(330 * var(--u))",
++            height: "calc(76 * var(--u))",
++            zIndex: 4,
++            border: "1px solid var(--line)",
++            borderRadius: "calc(10 * var(--u))",
++            background: "rgba(8, 17, 14, 0.3)",
++            backdropFilter: "blur(8px)",
++            paddingRight: "calc(12 * var(--u))",
++            ...fadeStyle(2),
++          }}
++        >
++          {/* CSS-drawn miniature medicine pack */}
++          <div
++            role="img"
++            aria-label="Where the number is printed on a pack"
++            className="shrink-0 h-full flex items-center justify-center bg-[#0C1914] border-r border-[var(--line)] max-[820px]:!w-[86px]"
++            style={{ width: "calc(100 * var(--u))" }}
++          >
++            <div className="w-[74%] h-[68%] rounded-[4px] border border-[rgba(238,245,241,0.28)] bg-[#13261F] p-1.5 flex flex-col justify-between">
++              <div className="h-[3px] w-7 bg-[rgba(238,245,241,0.35)] rounded-full" />
++              <div className="border border-dashed border-[var(--mint)] rounded-[3px] px-1 py-0.5 text-center">
++                <span className="font-mono-code block text-[8px] leading-none text-[var(--mint)] tracking-wider">
++                  REG. NO.
++                </span>
++              </div>
++            </div>
++          </div>
++
++          <div
++            className="flex-1 min-w-0 text-[var(--ink)] max-[820px]:!text-[13px] max-[820px]:!pl-[12px]"
++            style={{
++              paddingLeft: "calc(14 * var(--u))",
++              fontSize: "calc(15 * var(--u))",
++              lineHeight: 1.47,
++            }}
++          >
++            Where’s the number?
++            <br />
++            Near the batch no.
++          </div>
++
++          <button
++            type="button"
++            onClick={() => scrollToSection("find")}
++            aria-label="Go to where to find the number"
++            className="sq max-[820px]:!w-[44px] max-[820px]:!h-[44px] max-[820px]:!rounded-[7px]"
++            style={{
++              width: "calc(50 * var(--u))",
++              height: "calc(50 * var(--u))",
++            }}
++          >
++            <SqArrowIcon />
++          </button>
++        </div>
++
++        {/* Horizontal divider */}
++        <div className="hero-rule rule" style={ruleStyle} aria-hidden="true" />
++
++        {/* Pack card (bottom-left on desktop, hidden on mobile) */}
++        <div
++          role="img"
++          aria-label="Medicine pack showing its registration number"
++          className="fade hidden min-[821px]:flex items-center justify-center overflow-hidden bg-[#0E1E18] border border-[var(--line)]"
++          style={{
++            position: "absolute",
++            left: "calc(44 * var(--u))",
++            bottom: "calc(68 * var(--u))",
++            width: "calc(160 * var(--u))",
++            height: "calc(160 * var(--u))",
++            borderRadius: "calc(12 * var(--u))",
++            zIndex: 4,
++            ...fadeStyle(3),
++          }}
++        >
++          <div
++            className="w-[78%] h-[62%] rounded-[6px] border border-[rgba(238,245,241,0.3)] bg-[#142921] p-2.5 flex flex-col justify-between shadow-lg"
++            style={{ transform: "rotate(-8deg)" }}
++          >
++            <div className="flex items-center justify-between">
++              <span className="h-[4px] w-8 rounded-full bg-[rgba(238,245,241,0.4)]" />
++              <span className="h-[4px] w-4 rounded-full bg-[var(--mint)] opacity-60" />
++            </div>
++            <div className="border border-dashed border-[var(--mint)] rounded-[4px] px-1.5 py-1 bg-[#08110E]/70">
++              <div className="font-mono-code text-[8px] text-[var(--muted)] leading-tight">NAFDAC Reg. No.</div>
++              <div className="font-mono-code text-[11px] font-medium text-[var(--mint)] leading-tight mt-0.5">
++                A4-1234
++              </div>
++            </div>
++          </div>
++        </div>
++
++        {/* Stat 1 */}
++        <div
++          className="fade max-[820px]:!left-[20px] max-[820px]:!bottom-[24px] max-[820px]:!w-[44vw]"
++          style={{
++            position: "absolute",
++            left: "calc(247 * var(--u))",
++            bottom: "calc(49 * var(--u))",
++            width: "calc(170 * var(--u))",
++            zIndex: 4,
++            ...fadeStyle(4),
++          }}
++        >
++          <div
++            className="font-mono-code text-[var(--ink)] max-[820px]:!text-[24px]"
++            style={{ fontWeight: 300, fontSize: "calc(38 * var(--u))", lineHeight: 1 }}
++          >
++            XX-XXXX
++          </div>
++          <div
++            className="font-mono-code text-[var(--muted)] max-[820px]:!text-[11px] max-[820px]:!mt-[6px]"
++            style={{
++              fontSize: "calc(13 * var(--u))",
++              letterSpacing: "0.04em",
++              marginTop: "calc(10 * var(--u))",
++            }}
++          >
++            NUMBER FORMAT
++          </div>
++          <p
++            className="hidden min-[821px]:block m-0 text-[var(--ink)]"
++            style={{
++              fontSize: "calc(15 * var(--u))",
++              lineHeight: 1.5,
++              marginTop: "calc(14 * var(--u))",
++            }}
++          >
++            Letter and digit,
++            <br />
++            dash, then digits.
++          </p>
++          <button
++            type="button"
++            onClick={() => scrollToSection("find")}
++            aria-label="Number format"
++            className="sq hidden min-[821px]:grid"
++            style={{
++              width: "calc(34 * var(--u))",
++              height: "calc(34 * var(--u))",
++              marginTop: "calc(14 * var(--u))",
++            }}
++          >
++            <SqArrowIcon />
++          </button>
++        </div>
++
++        {/* Vertical separator */}
++        <div
++          className="fade hidden min-[821px]:block"
++          aria-hidden="true"
++          style={{
++            position: "absolute",
++            left: "calc(427 * var(--u))",
++            bottom: "calc(100 * var(--u))",
++            width: "1px",
++            height: "calc(90 * var(--u))",
++            background: "var(--line)",
++            zIndex: 4,
++            ...fadeStyle(5),
++          }}
++        />
++
++        {/* Stat 2 */}
++        <div
++          className="fade max-[820px]:!left-[52vw] max-[820px]:!bottom-[24px] max-[820px]:!w-[42vw]"
++          style={{
++            position: "absolute",
++            left: "calc(459 * var(--u))",
++            bottom: "calc(49 * var(--u))",
++            width: "calc(170 * var(--u))",
++            zIndex: 4,
++            ...fadeStyle(6),
++          }}
++        >
++          <div
++            className="font-mono-code text-[var(--ink)] max-[820px]:!text-[24px]"
++            style={{ fontWeight: 300, fontSize: "calc(38 * var(--u))", lineHeight: 1 }}
++          >
++            4
++          </div>
++          <div
++            className="font-mono-code text-[var(--muted)] max-[820px]:!text-[11px] max-[820px]:!mt-[6px]"
++            style={{
++              fontSize: "calc(13 * var(--u))",
++              letterSpacing: "0.04em",
++              marginTop: "calc(10 * var(--u))",
++            }}
++          >
++            POSSIBLE RESULTS
++          </div>
++          <p
++            className="hidden min-[821px]:block m-0 text-[var(--ink)]"
++            style={{
++              fontSize: "calc(15 * var(--u))",
++              lineHeight: 1.5,
++              marginTop: "calc(14 * var(--u))",
++            }}
++          >
++            Match, warning,
++            <br />
++            mismatch or not found.
++          </p>
++          <button
++            type="button"
++            onClick={() => scrollToSection("results-key")}
++            aria-label="Possible results"
++            className="sq hidden min-[821px]:grid"
++            style={{
++              width: "calc(34 * var(--u))",
++              height: "calc(34 * var(--u))",
++              marginTop: "calc(14 * var(--u))",
++            }}
++          >
++            <SqArrowIcon />
++          </button>
++        </div>
++
++        {/* Body copy */}
++        <p
++          className="fade hidden min-[821px]:block m-0 text-[var(--ink)]"
++          style={{
++            position: "absolute",
++            left: "calc(690 * var(--u))",
++            bottom: "calc(150 * var(--u))",
++            width: "calc(330 * var(--u))",
++            fontSize: "calc(17 * var(--u))",
++            lineHeight: 1.65,
++            zIndex: 4,
++            ...fadeStyle(7),
++          }}
++        >
++          <u style={{ textUnderlineOffset: "0.2em", textDecorationThickness: "1px" }}>
++            Name, maker and expiry checked against the register
++          </u>{" "}
++          before the first dose.
++        </p>
++
++        {/* Verify form */}
++        <VerifyForm fadeStyle={fadeStyle(8)} inputRef={verifyInputRef} />
++      </section>
++    </>
++  );
++}
+diff --git a/components/landing/HeroCapsule.tsx b/components/landing/HeroCapsule.tsx
+new file mode 100644
+index 0000000..fac57c3
+--- /dev/null
++++ b/components/landing/HeroCapsule.tsx
+@@ -0,0 +1,325 @@
++"use client";
++
++import { useEffect, useRef, useState } from "react";
++
++interface FlakeSpec {
++  id: number;
++  points: string;
++  tx: number;
++  ty: number;
++  rot: number;
++  delayFrac: number;
++}
++
++// 24 polygon shards dispersing right and down as the dark shell cracks away
++const FLAKES: FlakeSpec[] = [
++  { id: 0, points: "340,145 385,132 398,175 352,188", tx: 140, ty: 55, rot: 26, delayFrac: 0.0 },
++  { id: 1, points: "385,132 438,125 450,165 398,175", tx: 185, ty: 40, rot: -32, delayFrac: 0.04 },
++  { id: 2, points: "438,125 492,130 486,172 450,165", tx: 225, ty: 72, rot: 41, delayFrac: 0.08 },
++  { id: 3, points: "352,188 398,175 415,222 365,232", tx: 160, ty: 95, rot: -22, delayFrac: 0.1 },
++  { id: 4, points: "398,175 450,165 468,214 415,222", tx: 205, ty: 112, rot: 35, delayFrac: 0.14 },
++  { id: 5, points: "450,165 486,172 510,218 468,214", tx: 250, ty: 92, rot: -44, delayFrac: 0.18 },
++  { id: 6, points: "365,232 415,222 428,270 374,282", tx: 175, ty: 145, rot: 29, delayFrac: 0.2 },
++  { id: 7, points: "415,222 468,214 482,262 428,270", tx: 220, ty: 158, rot: -37, delayFrac: 0.24 },
++  { id: 8, points: "468,214 510,218 522,266 482,262", tx: 270, ty: 138, rot: 48, delayFrac: 0.28 },
++  { id: 9, points: "374,282 428,270 436,320 382,332", tx: 190, ty: 185, rot: -28, delayFrac: 0.3 },
++  { id: 10, points: "428,270 482,262 492,315 436,320", tx: 245, ty: 198, rot: 33, delayFrac: 0.34 },
++  { id: 11, points: "482,262 522,266 530,318 492,315", tx: 290, ty: 182, rot: -52, delayFrac: 0.38 },
++  { id: 12, points: "382,332 436,320 444,370 388,382", tx: 210, ty: 228, rot: 24, delayFrac: 0.42 },
++  { id: 13, points: "436,320 492,315 502,368 444,370", tx: 265, ty: 240, rot: -34, delayFrac: 0.46 },
++  { id: 14, points: "492,315 530,318 536,370 502,368", tx: 310, ty: 225, rot: 45, delayFrac: 0.5 },
++  { id: 15, points: "388,382 444,370 450,422 392,434", tx: 225, ty: 265, rot: -31, delayFrac: 0.54 },
++  { id: 16, points: "444,370 502,368 508,424 450,422", tx: 280, ty: 278, rot: 39, delayFrac: 0.58 },
++  { id: 17, points: "502,368 536,370 538,426 508,424", tx: 330, ty: 256, rot: -46, delayFrac: 0.62 },
++  { id: 18, points: "392,434 450,422 454,475 394,484", tx: 235, ty: 305, rot: 27, delayFrac: 0.66 },
++  { id: 19, points: "450,422 508,424 512,478 454,475", tx: 295, ty: 312, rot: -38, delayFrac: 0.7 },
++  { id: 20, points: "394,484 454,475 456,530 396,538", tx: 240, ty: 342, rot: 34, delayFrac: 0.74 },
++  { id: 21, points: "454,475 512,478 514,534 456,530", tx: 305, ty: 350, rot: -41, delayFrac: 0.78 },
++  { id: 22, points: "396,538 456,530 454,585 398,592", tx: 255, ty: 380, rot: 29, delayFrac: 0.82 },
++  { id: 23, points: "456,530 514,534 508,592 454,585", tx: 315, ty: 392, rot: -36, delayFrac: 0.86 },
++];
++
++const CRACK_PATHS = [
++  "M355 150 L398 175 L415 222 L468 214 L492 268",
++  "M385 132 L438 178 L428 270 L492 315 L508 424",
++  "M365 232 L415 268 L382 332 L444 370 L450 475 L508 530",
++  "M450 165 L482 238 L522 288 L496 368 L536 426",
++  "M392 434 L454 452 L456 530 L508 588",
++];
++
++function clamp01(v: number): number {
++  return v < 0 ? 0 : v > 1 ? 1 : v;
++}
++
++function easeOutCubic(t: number): number {
++  return 1 - Math.pow(1 - t, 3);
++}
++
++interface HeroCapsuleProps {
++  active: boolean;
++}
++
++export function HeroCapsule({ active }: HeroCapsuleProps) {
++  const videoUrl = (process.env.NEXT_PUBLIC_HERO_VIDEO_URL ?? "").trim();
++  const [elapsedMs, setElapsedMs] = useState(0);
++  const [reducedMotion, setReducedMotion] = useState(false);
++  const [isCompact, setIsCompact] = useState(false);
++  const rafRef = useRef<number | null>(null);
++  const lastFrameRef = useRef<number | null>(null);
++
++  useEffect(() => {
++    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
++    const onChange = () => setReducedMotion(mq.matches);
++    onChange();
++    mq.addEventListener("change", onChange);
++    return () => mq.removeEventListener("change", onChange);
++  }, []);
++
++  useEffect(() => {
++    const mq = window.matchMedia("(max-width: 820px), (max-aspect-ratio: 3/4)");
++    const onChange = () => setIsCompact(mq.matches);
++    onChange();
++    mq.addEventListener("change", onChange);
++    return () => mq.removeEventListener("change", onChange);
++  }, []);
++
++  useEffect(() => {
++    if (videoUrl || reducedMotion || !active) return;
++
++    const CYCLE_MS = 10000;
++
++    const tick = (now: number) => {
++      if (document.hidden) {
++        lastFrameRef.current = now;
++        rafRef.current = requestAnimationFrame(tick);
++        return;
++      }
++
++      if (lastFrameRef.current !== null) {
++        const dt = Math.min(now - lastFrameRef.current, 100);
++        setElapsedMs((prev) => (prev + dt) % CYCLE_MS);
++      }
++      lastFrameRef.current = now;
++      rafRef.current = requestAnimationFrame(tick);
++    };
++
++    lastFrameRef.current = performance.now();
++    rafRef.current = requestAnimationFrame(tick);
++
++    const onVisibilityChange = () => {
++      lastFrameRef.current = performance.now();
++    };
++    document.addEventListener("visibilitychange", onVisibilityChange);
++
++    return () => {
++      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
++      document.removeEventListener("visibilitychange", onVisibilityChange);
++    };
++  }, [active, reducedMotion, videoUrl]);
++
++  if (videoUrl) {
++    return (
++      <div className="hero-bg">
++        <video
++          src={videoUrl}
++          muted
++          loop
++          playsInline
++          autoPlay={!reducedMotion}
++          className="w-full h-full object-cover"
++          aria-hidden="true"
++        />
++      </div>
++    );
++  }
++
++  // Timeline in seconds (0..10)
++  const sec = reducedMotion ? 9.0 : elapsedMs / 1000;
++
++  // 0..8.8 push scale from 1.0 -> 1.06, 8.8..10 crossfade reset
++  const pushScale = reducedMotion ? 1.02 : 1 + 0.06 * clamp01(sec / 8.8);
++  const resetCrossfade = reducedMotion ? 0 : sec >= 8.8 ? clamp01((sec - 8.8) / 1.2) : 0;
++
++  // 4.5..8.0 cracking & flaking
++  const crackProgress = reducedMotion ? 0 : clamp01((sec - 4.3) / 1.4);
++  const flakeGlobal = reducedMotion ? 1 : clamp01((sec - 4.8) / 3.0);
++  const genuineReveal = reducedMotion ? 1 : clamp01((sec - 4.9) / 1.7);
++  const darkShellOpacity = reducedMotion ? 0 : Math.max(1 - clamp01((sec - 5.1) / 1.8), resetCrossfade);
++
++  // Sliding highlight band simulating long-axis rotation
++  const bandShift = reducedMotion ? 24 : -48 + ((sec * 18) % 120);
++  const capsuleTranslate = isCompact ? "translate(810, 495)" : "translate(930, 445)";
++  const capsuleScale = isCompact ? pushScale * 0.72 : pushScale;
++
++  return (
++    <div className="hero-bg" aria-hidden="true">
++      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" className="w-full h-full block">
++        <defs>
++          {/* Hex micro-texture for dark counterfeit shell */}
++          <pattern id="hexShell" width="18" height="16" patternUnits="userSpaceOnUse">
++            <path
++              d="M4.5 0 L13.5 0 L18 8 L13.5 16 L4.5 16 L0 8 Z"
++              fill="none"
++              stroke="#7FE0B4"
++              strokeWidth="0.6"
++              strokeOpacity="0.16"
++            />
++          </pattern>
++
++          {/* Soft glow filter for mint rim & cracks */}
++          <filter id="mintRimGlow" x="-30%" y="-30%" width="160%" height="160%">
++            <feGaussianBlur stdDeviation="7" result="blur" />
++            <feMerge>
++              <feMergeNode in="blur" />
++              <feMergeNode in="SourceGraphic" />
++            </feMerge>
++          </filter>
++
++          {/* Blur filter for background depth capsule */}
++          <filter id="depthBlur" x="-20%" y="-20%" width="140%" height="140%">
++            <feGaussianBlur stdDeviation="12" />
++          </filter>
++
++          {/* Capsule clip path (centered at 440, 380, size 220 x 760) */}
++          <clipPath id="mainCapsuleClip">
++            <rect x="330" y="-120" width="220" height="1000" rx="110" />
++          </clipPath>
++
++          {/* Genuine capsule specular & shading */}
++          <linearGradient id="pearlShade" x1="0" y1="0" x2="1" y2="0">
++            <stop offset="0%" stopColor="#DCD7CC" />
++            <stop offset="28%" stopColor="#F4F1EA" />
++            <stop offset="56%" stopColor="#FFFFFF" />
++            <stop offset="85%" stopColor="#E6E1D6" />
++            <stop offset="100%" stopColor="#B8B3A8" />
++          </linearGradient>
++
++          <linearGradient id="brandHalfShade" x1="0" y1="0" x2="1" y2="0">
++            <stop offset="0%" stopColor="#074432" />
++            <stop offset="30%" stopColor="#0B6B4E" />
++            <stop offset="56%" stopColor="#19936D" />
++            <stop offset="85%" stopColor="#09563E" />
++            <stop offset="100%" stopColor="#042E21" />
++          </linearGradient>
++
++          <linearGradient id="darkShellShade" x1="0" y1="0" x2="1" y2="0">
++            <stop offset="0%" stopColor="#0A100E" />
++            <stop offset="35%" stopColor="#111916" />
++            <stop offset="72%" stopColor="#17241F" />
++            <stop offset="100%" stopColor="#080D0B" />
++          </linearGradient>
++        </defs>
++
++        {/* Secondary blurred capsule in background for depth */}
++        <g transform="translate(1140, 310) rotate(-32) scale(0.55)" opacity="0.34" filter="url(#depthBlur)">
++          <rect x="-85" y="-320" width="170" height="640" rx="85" fill="#10211B" />
++          <path d="M-85,-235 L-85,235" stroke="#7FE0B4" strokeWidth="3" strokeOpacity="0.45" />
++        </g>
++
++        {/* Primary hero capsule group */}
++        <g transform={`${capsuleTranslate} scale(${capsuleScale}) rotate(-32) translate(-440, -380)`}>
++          {/* 1. Genuine capsule underneath (pearl #F4F1EA + brand green #0B6B4E) */}
++          <g opacity={genuineReveal * (1 - resetCrossfade)}>
++            <g clipPath="url(#mainCapsuleClip)">
++              {/* Upper half: pearl */}
++              <rect x="330" y="-120" width="220" height="515" fill="url(#pearlShade)" />
++              {/* Lower half: brand green */}
++              <rect x="330" y="385" width="220" height="495" fill="url(#brandHalfShade)" />
++              {/* Capsule seam ridge */}
++              <rect x="330" y="382" width="220" height="12" fill="#073B2B" opacity="0.28" />
++              <rect x="330" y="379" width="220" height="3" fill="#FFFFFF" opacity="0.45" />
++              {/* Sliding specular highlight band simulating slow rotation */}
++              <rect x={372 + bandShift * 0.45} y="-110" width="34" height="980" rx="17" fill="#FFFFFF" opacity="0.32" />
++            </g>
++            {/* Subtle outer edge rim */}
++            <rect
++              x="330"
++              y="-120"
++              width="220"
++              height="1000"
++              rx="110"
++              fill="none"
++              stroke="#7FE0B4"
++              strokeWidth="1.5"
++              strokeOpacity="0.35"
++            />
++          </g>
++
++          {/* 2. Dark counterfeit-looking shell */}
++          <g opacity={darkShellOpacity}>
++            <g clipPath="url(#mainCapsuleClip)">
++              <rect x="330" y="-120" width="220" height="1000" fill="url(#darkShellShade)" />
++              <rect x="330" y="-120" width="220" height="1000" fill="url(#hexShell)" />
++              {/* Sliding subtle sheen on dark shell */}
++              <rect x={365 + bandShift * 0.5} y="-120" width="42" height="1000" fill="#7FE0B4" opacity="0.06" />
++              {/* Subtle center band */}
++              <rect x="330" y="380" width="220" height="6" fill="#050908" opacity="0.7" />
++            </g>
++
++            {/* Strong mint rim light along upper-left edge */}
++            <path
++              d="M332,480 L332,-10 A108,108 0 0 1 440,-118 A108,108 0 0 1 515,-85"
++              fill="none"
++              stroke="#7FE0B4"
++              strokeWidth="3.5"
++              strokeLinecap="round"
++              filter="url(#mintRimGlow)"
++              opacity="0.88"
++            />
++          </g>
++
++          {/* 3. Glowing mint crack paths (4.3s..6.6s) */}
++          {!reducedMotion && crackProgress > 0 && resetCrossfade < 0.7 && (
++            <g opacity={(1 - clamp01((sec - 6.8) / 1.1)) * (1 - resetCrossfade)} filter="url(#mintRimGlow)">
++              {CRACK_PATHS.map((d, index) => {
++                const localProgress = clamp01((crackProgress - index * 0.12) / 0.55);
++                return (
++                  <path
++                    key={d}
++                    d={d}
++                    fill="none"
++                    stroke="#7FE0B4"
++                    strokeWidth="2.5"
++                    strokeLinecap="round"
++                    strokeLinejoin="round"
++                    pathLength={1}
++                    strokeDasharray="1"
++                    strokeDashoffset={1 - localProgress}
++                  />
++                );
++              })}
++            </g>
++          )}
++
++          {/* 4. Polygon flakes flying outward & fading (4.8s..8.8s) */}
++          {!reducedMotion && flakeGlobal > 0 && flakeGlobal < 1 && resetCrossfade < 0.5 && (
++            <g>
++              {FLAKES.map((flake) => {
++                const localT = clamp01((flakeGlobal - flake.delayFrac * 0.45) / 0.55);
++                const eased = easeOutCubic(localT);
++                const flakeOpacity = localT < 0.15 ? localT / 0.15 : 1 - clamp01((localT - 0.35) / 0.65);
++                if (flakeOpacity <= 0.01) return null;
++
++                return (
++                  <g
++                    key={flake.id}
++                    opacity={flakeOpacity * (1 - resetCrossfade)}
++                    transform={`translate(${flake.tx * eased}, ${flake.ty * eased}) rotate(${flake.rot * eased}, 440, 340)`}
++                  >
++                    <polygon
++                      points={flake.points}
++                      fill="#111916"
++                      stroke="#7FE0B4"
++                      strokeWidth="1.2"
++                      strokeOpacity="0.65"
++                    />
++                  </g>
++                );
++              })}
++            </g>
++          )}
++        </g>
++      </svg>
++    </div>
++  );
++}
+diff --git a/components/landing/HowItWorks.tsx b/components/landing/HowItWorks.tsx
+new file mode 100644
+index 0000000..3def3ad
+--- /dev/null
++++ b/components/landing/HowItWorks.tsx
+@@ -0,0 +1,63 @@
++"use client";
++
++import { motion } from "motion/react";
++
++const STEPS = [
++  {
++    label: "01 · READ",
++    title: "Read the pack",
++    body: "Take a photo and RxVerify reads the NAFDAC number, product name, manufacturer and expiry date. You check each field and fix anything it misread.",
++  },
++  {
++    label: "02 · LOOK UP",
++    title: "Find the number",
++    body: "The number is looked up in a copy of the NAFDAC Greenbook, the agency's public list of registered drugs.",
++  },
++  {
++    label: "03 · COMPARE",
++    title: "Compare the details",
++    body: "The pack's name and manufacturer are compared with the register entry for that number, and the pack's expiry date is checked.",
++  },
++  {
++    label: "04 · RECEIPT",
++    title: "Show the result",
++    body: "You see each check side by side with the register, plus a timestamped receipt you can copy or share.",
++  },
++] as const;
++
++export function HowItWorks() {
++  return (
++    <section id="how-it-works" className="py-16 md:py-24 px-5 md:px-11 bg-[var(--bg)] text-[var(--text)]">
++      <div className="max-w-[1200px] mx-auto">
++        <div className="max-w-[60ch] mb-10 md:mb-12">
++          <h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-[var(--text)] text-balance">
++            How a check works
++          </h2>
++          <p className="mt-3 text-base text-[var(--text-muted)] leading-relaxed">
++            A valid number isn&apos;t enough, because fake packs often copy a real product&apos;s number. RxVerify also
++            checks that the number belongs to the product on the pack.
++          </p>
++        </div>
++
++        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
++          {STEPS.map((step, index) => (
++            <motion.article
++              key={step.label}
++              initial={{ opacity: 0, y: 14 }}
++              whileInView={{ opacity: 1, y: 0 }}
++              viewport={{ once: true, amount: 0.2 }}
++              transition={{ duration: 0.35, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
++              className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-6 flex flex-col justify-between"
++            >
++              <div>
++                <div className="font-mono-code text-xs font-medium text-[var(--brand)] tracking-wide">{step.label}</div>
++                <h3 className="mt-3 text-lg font-semibold text-[var(--text)]">{step.title}</h3>
++                <p className="mt-2.5 text-sm text-[var(--text-muted)] leading-relaxed">{step.body}</p>
++              </div>
++            </motion.article>
++          ))}
++        </div>
++      </div>
++    </section>
++  );
++}
+diff --git a/components/landing/Loader.tsx b/components/landing/Loader.tsx
+new file mode 100644
+index 0000000..f965c9f
+--- /dev/null
++++ b/components/landing/Loader.tsx
+@@ -0,0 +1,41 @@
++import { BrandMark } from "@/components/shared/BrandMark";
++
++interface LoaderProps {
++  collapsing: boolean;
++  visible: boolean;
++}
++
++export function Loader({ collapsing, visible }: LoaderProps) {
++  if (!visible) return null;
++
++  return (
++    <div
++      className="loader"
++      aria-hidden="true"
++      style={{
++        clipPath: collapsing ? "inset(100% 0 0 0)" : "inset(0 0 0 0)",
++        transition: collapsing ? "clip-path 600ms var(--ease-io)" : undefined,
++        pointerEvents: collapsing ? "none" : "auto",
++      }}
++    >
++      <div className="loader-spin">
++        <BrandMark size={30} />
++      </div>
++      <div
++        className="font-mono-code"
++        style={{
++          position: "fixed",
++          bottom: "26px",
++          left: "50%",
++          transform: "translateX(-50%)",
++          fontWeight: 500,
++          fontSize: "13px",
++          letterSpacing: "0.02em",
++          color: "var(--ink)",
++        }}
++      >
++        RxVerify
++      </div>
++    </div>
++  );
++}
+diff --git a/components/landing/Navbar.tsx b/components/landing/Navbar.tsx
+new file mode 100644
+index 0000000..e9f6227
+--- /dev/null
++++ b/components/landing/Navbar.tsx
+@@ -0,0 +1,154 @@
++"use client";
++
++import { useState, type CSSProperties } from "react";
++import Link from "next/link";
++import { AnimatePresence, motion } from "motion/react";
++import { BrandMark } from "@/components/shared/BrandMark";
++
++interface NavbarProps {
++  logoFadeStyle?: CSSProperties;
++  navFadeStyle?: CSSProperties;
++  onVerifyClick: () => void;
++}
++
++export function Navbar({ logoFadeStyle, navFadeStyle, onVerifyClick }: NavbarProps) {
++  const [menuOpen, setMenuOpen] = useState(false);
++
++  return (
++    <>
++      {/* Logo (top-left) */}
++      <Link
++        href="/"
++        aria-label="RxVerify home"
++        className="fade flex items-center no-underline max-[820px]:!left-[20px] max-[820px]:!top-[18px] max-[820px]:!gap-[10px]"
++        style={{
++          position: "absolute",
++          left: "calc(55 * var(--u))",
++          top: "calc(22 * var(--u))",
++          gap: "calc(12 * var(--u))",
++          zIndex: 5,
++          mixBlendMode: "difference",
++          color: "var(--ink)",
++          ...logoFadeStyle,
++        }}
++      >
++        <BrandMark className="w-[calc(32*var(--u))] h-[calc(32*var(--u))] max-[820px]:!w-[28px] max-[820px]:!h-[28px]" />
++        <span
++          className="font-mono-code whitespace-nowrap max-[820px]:!text-[20px]"
++          style={{
++            fontWeight: 500,
++            fontSize: "calc(24 * var(--u))",
++            lineHeight: 1,
++            letterSpacing: "-0.01em",
++            color: "var(--ink)",
++          }}
++        >
++          RxVerify
++        </span>
++      </Link>
++
++      {/* Nav pill (top-right) */}
++      <nav
++        aria-label="Primary navigation"
++        className="fade flex items-center max-[820px]:!right-[20px] max-[820px]:!top-[16px] max-[820px]:!h-[44px] max-[820px]:!px-[12px] max-[820px]:!gap-0"
++        style={{
++          position: "absolute",
++          right: "calc(44 * var(--u))",
++          top: "calc(16 * var(--u))",
++          height: "calc(46 * var(--u))",
++          gap: "calc(30 * var(--u))",
++          padding: "0 calc(18 * var(--u))",
++          zIndex: 5,
++          border: "1px solid var(--line)",
++          borderRadius: "calc(16 * var(--u))",
++          background: "rgba(8, 17, 14, 0.35)",
++          backdropFilter: "blur(10px)",
++          fontSize: "calc(15 * var(--u))",
++          color: "var(--ink)",
++          ...navFadeStyle,
++        }}
++      >
++        <button
++          type="button"
++          onClick={onVerifyClick}
++          className="hidden min-[821px]:inline-flex items-center bg-transparent border-0 p-0 cursor-pointer whitespace-nowrap shrink-0 text-[var(--ink)] opacity-90 hover:opacity-100 transition-opacity"
++          style={{ fontSize: "inherit", fontWeight: 400 }}
++        >
++          Verify
++        </button>
++        <a
++          href="#how-it-works"
++          className="hidden min-[821px]:inline-flex items-center no-underline whitespace-nowrap shrink-0 text-[var(--ink)] opacity-90 hover:opacity-100 transition-opacity"
++        >
++          How it works
++        </a>
++        <Link
++          href="/check"
++          className="hidden min-[821px]:inline-flex items-center no-underline whitespace-nowrap shrink-0 text-[var(--ink)] opacity-90 hover:opacity-100 transition-opacity"
++        >
++          Scan a pack
++        </Link>
++
++        {/* Burger trigger (mobile/tablet + optional quick drawer) */}
++        <button
++          type="button"
++          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
++          aria-expanded={menuOpen}
++          onClick={() => setMenuOpen((prev) => !prev)}
++          className="inline-flex min-[821px]:hidden items-center justify-center bg-transparent border-0 p-0 cursor-pointer min-w-[44px] min-h-[44px] -mx-[6px]"
++        >
++          <span className="relative flex flex-col justify-center items-center w-[20px] h-[16px]">
++            <motion.span
++              animate={menuOpen ? { rotate: 45, y: 3.25 } : { rotate: 0, y: 0 }}
++              transition={{ duration: 0.22 }}
++              className="block w-[18px] h-[1.5px] bg-[var(--ink)] origin-center"
++            />
++            <motion.span
++              animate={menuOpen ? { rotate: -45, y: -3.25 } : { rotate: 0, y: 0 }}
++              transition={{ duration: 0.22 }}
++              className="block w-[18px] h-[1.5px] bg-[var(--ink)] origin-center mt-[5px]"
++            />
++          </span>
++        </button>
++      </nav>
++
++      {/* Slide-down mobile menu */}
++      <AnimatePresence>
++        {menuOpen && (
++          <motion.div
++            initial={{ opacity: 0, y: -12 }}
++            animate={{ opacity: 1, y: 0 }}
++            exit={{ opacity: 0, y: -12 }}
++            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
++            className="min-[821px]:hidden fixed inset-x-4 top-[70px] z-10 rounded-xl border border-[var(--line)] bg-[#08110E]/95 backdrop-blur-md p-4 flex flex-col gap-2 text-[var(--ink)]"
++          >
++            <button
++              type="button"
++              onClick={() => {
++                setMenuOpen(false);
++                onVerifyClick();
++              }}
++              className="w-full text-left px-3 py-3 min-h-[44px] rounded-lg bg-transparent border-0 text-[var(--ink)] text-base font-medium hover:bg-white/10 cursor-pointer"
++            >
++              Verify
++            </button>
++            <a
++              href="#how-it-works"
++              onClick={() => setMenuOpen(false)}
++              className="w-full px-3 py-3 min-h-[44px] rounded-lg no-underline text-[var(--ink)] text-base font-medium hover:bg-white/10"
++            >
++              How it works
++            </a>
++            <Link
++              href="/check"
++              onClick={() => setMenuOpen(false)}
++              className="w-full px-3 py-3 min-h-[44px] rounded-lg no-underline text-[var(--ink)] text-base font-medium hover:bg-white/10"
++            >
++              Scan a pack
++            </Link>
++          </motion.div>
++        )}
++      </AnimatePresence>
++    </>
++  );
++}
+diff --git a/components/landing/ResultKey.tsx b/components/landing/ResultKey.tsx
+new file mode 100644
+index 0000000..e8b0810
+--- /dev/null
++++ b/components/landing/ResultKey.tsx
+@@ -0,0 +1,69 @@
++import { AlertTriangle, CheckCircle2, ShieldAlert, XCircle } from "lucide-react";
++
++const OUTCOMES = [
++  {
++    title: "Matches the register",
++    Icon: CheckCircle2,
++    iconColor: "#1F9D6B",
++    surfaceClass: "bg-[var(--brand-soft)] border-[#BBD8CC]",
++    body: "The number is registered and the details from the pack agree with the register. Still check the seal and buy from a licensed pharmacy.",
++  },
++  {
++    title: "Matches, with warnings",
++    Icon: AlertTriangle,
++    iconColor: "#7A4F00",
++    surfaceClass: "bg-[var(--warning-bg)] border-[#EAD29B]",
++    body: "The number is registered, but something needs a closer look: the registration is inactive or has lapsed, or a name is close but not exact.",
++  },
++  {
++    title: "Doesn't match",
++    Icon: ShieldAlert,
++    iconColor: "#B42318",
++    surfaceClass: "bg-[var(--error-bg)] border-[#F2C2BE]",
++    body: "The number belongs to a different product or manufacturer, or the pack has expired. Don't use it until a pharmacist has checked it.",
++  },
++  {
++    title: "Not found",
++    Icon: XCircle,
++    iconColor: "#B42318",
++    surfaceClass: "bg-[var(--error-bg)] border-[#F2C2BE]",
++    body: "The number isn't in the register. Check you typed it correctly; if you did, don't use the medicine until a pharmacist has checked it.",
++  },
++] as const;
++
++export function ResultKey() {
++  return (
++    <section id="results-key" className="py-16 md:py-24 px-5 md:px-11 bg-[var(--bg)] text-[var(--text)]">
++      <div className="max-w-[1200px] mx-auto">
++        <div className="max-w-[60ch] mb-10 md:mb-12">
++          <h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-[var(--text)] text-balance">
++            What the results mean
++          </h2>
++          <p className="mt-3 text-base text-[var(--text-muted)] leading-relaxed">
++            Every check ends in one of four outcomes, each backed by the register entry.
++          </p>
++        </div>
++
++        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
++          {OUTCOMES.map(({ title, Icon, iconColor, surfaceClass, body }) => (
++            <div
++              key={title}
++              className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-6 flex flex-col gap-4"
++            >
++              <div className="flex items-center gap-3">
++                <span
++                  className={`inline-flex items-center justify-center w-10 h-10 shrink-0 rounded-lg border ${surfaceClass}`}
++                  aria-hidden="true"
++                >
++                  <Icon className="w-5 h-5" style={{ color: iconColor }} />
++                </span>
++                <h3 className="text-lg font-semibold text-[var(--text)] leading-snug">{title}</h3>
++              </div>
++              <p className="text-sm text-[var(--text-muted)] leading-relaxed m-0">{body}</p>
++            </div>
++          ))}
++        </div>
++      </div>
++    </section>
++  );
++}
+diff --git a/components/landing/VerifyForm.tsx b/components/landing/VerifyForm.tsx
+new file mode 100644
+index 0000000..748b5b4
+--- /dev/null
++++ b/components/landing/VerifyForm.tsx
+@@ -0,0 +1,125 @@
++"use client";
++
++import { useState, type CSSProperties, type FormEvent } from "react";
++import Link from "next/link";
++import { useRouter } from "next/navigation";
++import { Camera } from "lucide-react";
++import { cleanNrn } from "@/lib/nrn";
++import { resultHref } from "@/lib/site";
++
++interface VerifyFormProps {
++  fadeStyle?: CSSProperties;
++  inputRef?: React.RefObject<HTMLInputElement | null>;
++}
++
++export function VerifyForm({ fadeStyle, inputRef }: VerifyFormProps) {
++  const [value, setValue] = useState("");
++  const router = useRouter();
++
++  const cleaned = cleanNrn(value);
++  const isFormatValid = cleaned !== null;
++
++  const handleSubmit = (e: FormEvent) => {
++    e.preventDefault();
++    if (!cleaned) return;
++    router.push(resultHref({ nrn: cleaned }));
++  };
++
++  return (
++    <form
++      onSubmit={handleSubmit}
++      className="fade max-[820px]:!left-[20px] max-[820px]:!right-[20px] max-[820px]:!bottom-[134px] max-[820px]:!w-auto"
++      style={{
++        position: "absolute",
++        right: "calc(44 * var(--u))",
++        bottom: "calc(110 * var(--u))",
++        width: "calc(380 * var(--u))",
++        zIndex: 4,
++        ...fadeStyle,
++      }}
++      noValidate
++    >
++      <label htmlFor="hero-reg-input" className="sr-only">
++        NAFDAC registration number
++      </label>
++
++      <div
++        className="flex items-center max-[820px]:!h-[52px] max-[820px]:!rounded-[12px] max-[820px]:!pl-[16px] max-[820px]:!pr-[4px] max-[820px]:!py-[4px]"
++        style={{
++          height: "calc(56 * var(--u))",
++          borderRadius: "calc(14 * var(--u))",
++          background: "rgba(244, 241, 234, 0.08)",
++          border: "1px solid var(--line)",
++          backdropFilter: "blur(10px)",
++          padding: "calc(5 * var(--u)) calc(5 * var(--u)) calc(5 * var(--u)) calc(18 * var(--u))",
++        }}
++      >
++        <input
++          ref={inputRef}
++          id="hero-reg-input"
++          type="text"
++          inputMode="text"
++          autoComplete="off"
++          autoCapitalize="characters"
++          spellCheck={false}
++          maxLength={16}
++          value={value}
++          onChange={(e) => setValue(e.target.value.toUpperCase())}
++          placeholder="A4-1234"
++          className="font-mono-code flex-1 min-w-0 bg-transparent border-0 text-[var(--ink)] placeholder:text-[rgba(238,245,241,0.42)] uppercase focus:outline-none max-[820px]:!text-[16px]"
++          style={{ fontSize: "calc(18 * var(--u))", letterSpacing: "0.06em" }}
++        />
++        <Link
++          href="/check"
++          aria-label="Scan the pack with your camera instead"
++          title="Scan the pack"
++          className="sq mr-[6px] max-[820px]:!w-[44px] max-[820px]:!h-[44px] max-[820px]:!rounded-[9px]"
++          style={{ width: "calc(46 * var(--u))", height: "calc(46 * var(--u))" }}
++        >
++          <Camera className="w-[18px] h-[18px]" aria-hidden="true" />
++        </Link>
++        <button
++          type="submit"
++          disabled={!isFormatValid}
++          className="inline-flex items-center justify-center gap-2 border-0 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed max-[820px]:!h-[44px] max-[820px]:!px-[16px] max-[820px]:!text-[15px] max-[820px]:!rounded-[9px]"
++          style={{
++            background: "var(--cream)",
++            color: "var(--cream-ink)",
++            fontFamily: '"IBM Plex Sans", system-ui, sans-serif',
++            fontWeight: 500,
++            fontSize: "calc(16 * var(--u))",
++            borderRadius: "calc(10 * var(--u))",
++            height: "calc(46 * var(--u))",
++            padding: "0 calc(18 * var(--u))",
++            transition: "transform 500ms var(--ease), opacity 200ms var(--ease)",
++            whiteSpace: "nowrap",
++            flexShrink: 0,
++          }}
++        >
++          <span>Verify</span>
++          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
++            <path
++              d="M4 10h12M11 5l5 5-5 5"
++              stroke="currentColor"
++              strokeWidth="1.7"
++              strokeLinecap="round"
++              strokeLinejoin="round"
++            />
++          </svg>
++        </button>
++      </div>
++
++      <div
++        aria-live="polite"
++        className="font-mono-code flex flex-wrap items-center gap-x-4 gap-y-1 mt-2.5 max-[820px]:text-[11px]"
++        style={{ fontSize: "calc(12 * var(--u))" }}
++      >
++        <span style={{ color: isFormatValid ? "var(--mint)" : "var(--muted)" }}>format valid</span>
++        <span style={{ color: isFormatValid ? "var(--mint)" : "var(--muted)" }}>normalised: {cleaned ?? "—"}</span>
++        <span className="max-[820px]:hidden" style={{ color: "var(--muted)" }}>
++          or tap the camera to scan
++        </span>
++      </div>
++    </form>
++  );
++}
+diff --git a/components/result/AddDetails.tsx b/components/result/AddDetails.tsx
+new file mode 100644
+index 0000000..c77caa7
+--- /dev/null
++++ b/components/result/AddDetails.tsx
+@@ -0,0 +1,72 @@
++"use client";
++
++import { useState, type FormEvent } from "react";
++import { useRouter } from "next/navigation";
++import { resultHref } from "@/lib/site";
++
++interface Props {
++  nrn: string;
++  productName: string;
++  manufacturer: string;
++  expiry: string;
++  batchNumber: string;
++  /** True when no pack details beyond the number were given */
++  numberOnly: boolean;
++}
++
++/** Lets someone who only typed the number add the pack's other details and re-run the check. */
++export function AddDetails(props: Props) {
++  const router = useRouter();
++  const [productName, setProductName] = useState(props.productName);
++  const [manufacturer, setManufacturer] = useState(props.manufacturer);
++  const [expiry, setExpiry] = useState(props.expiry);
++  const [busy, setBusy] = useState(false);
++
++  function onSubmit(e: FormEvent) {
++    e.preventDefault();
++    setBusy(true);
++    router.push(resultHref({ nrn: props.nrn, productName, manufacturer, expiry, batchNumber: props.batchNumber }));
++  }
++
++  const input =
++    "mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-sm text-[var(--text)] focus:border-[var(--brand)] focus:bg-white focus:outline-none";
++
++  return (
++    <form onSubmit={onSubmit} className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 space-y-4">
++      <div>
++        <h2 className="text-lg font-semibold m-0">
++          {props.numberOnly ? "Compare the pack's details" : "Edit the pack's details"}
++        </h2>
++        <p className="text-sm text-[var(--text-muted)] mt-1 mb-0">
++          {props.numberOnly
++            ? "Copy the name, manufacturer and expiry date from the pack to check that this number belongs to it."
++            : "Fix anything that doesn't match what's printed on the pack, then check again."}
++        </p>
++      </div>
++      <label className="block">
++        <span className="text-sm font-semibold">Product name</span>
++        <input className={input} value={productName} onChange={(e) => setProductName(e.target.value)} />
++      </label>
++      <label className="block">
++        <span className="text-sm font-semibold">Manufacturer</span>
++        <input className={input} value={manufacturer} onChange={(e) => setManufacturer(e.target.value)} />
++      </label>
++      <label className="block">
++        <span className="text-sm font-semibold">Expiry date</span>
++        <input
++          className={`${input} font-mono-code uppercase`}
++          placeholder="12/2027"
++          value={expiry}
++          onChange={(e) => setExpiry(e.target.value)}
++        />
++      </label>
++      <button
++        type="submit"
++        disabled={busy}
++        className="w-full inline-flex items-center justify-center px-5 py-3 min-h-[44px] rounded-xl bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-white text-sm font-semibold border-0 cursor-pointer disabled:opacity-60 transition-colors"
++      >
++        {busy ? "Checking…" : "Check again with these details"}
++      </button>
++    </form>
++  );
++}
+diff --git a/components/result/Receipt.tsx b/components/result/Receipt.tsx
+new file mode 100644
+index 0000000..2917faf
+--- /dev/null
++++ b/components/result/Receipt.tsx
+@@ -0,0 +1,97 @@
++"use client";
++
++import { useState } from "react";
++import { Check, Copy, Share2 } from "lucide-react";
++
++export interface ReceiptData {
++  checkId: string;
++  query: string;
++  checkedAt: string;
++  result: string;
++  registerEntry: string;
++  source: string;
++  copied: string;
++}
++
++export function Receipt({ data }: { data: ReceiptData }) {
++  const [copied, setCopied] = useState(false);
++  const [shared, setShared] = useState(false);
++
++  const rows: Array<[string, string, boolean?]> = [
++    ["check_id", data.checkId],
++    ["query", data.query],
++    ["checked_at", data.checkedAt],
++    ["result", data.result, true],
++    ["register_entry", data.registerEntry],
++    ["source", data.source],
++    ["register_copied", data.copied],
++  ];
++
++  const receiptText = ["RxVerify check receipt", ...rows.map(([k, v]) => `${k.padEnd(16)}${v}`)].join("\n");
++
++  const handleCopy = async () => {
++    try {
++      await navigator.clipboard.writeText(receiptText);
++      setCopied(true);
++      window.setTimeout(() => setCopied(false), 2000);
++    } catch {
++      // Clipboard blocked
++    }
++  };
++
++  const handleShare = async () => {
++    const shareUrl = window.location.href;
++    try {
++      if (navigator.share) {
++        await navigator.share({
++          title: `RxVerify: ${data.query}`,
++          text: `RxVerify check ${data.checkId} for ${data.query}: ${data.result}`,
++          url: shareUrl,
++        });
++      } else {
++        await navigator.clipboard.writeText(shareUrl);
++      }
++      setShared(true);
++      window.setTimeout(() => setShared(false), 2000);
++    } catch {
++      // User dismissed the share sheet
++    }
++  };
++
++  return (
++    <aside aria-label="Check receipt" className="bg-[#08110E] text-[#EEF5F1] rounded-2xl p-6 border border-[#1E332B]">
++      <div className="flex items-center justify-between gap-4 pb-4 border-b border-[rgba(238,245,241,0.16)]">
++        <h2 className="font-mono-code text-sm font-medium tracking-wide text-[#7FE0B4] m-0">Check receipt</h2>
++        <span className="font-mono-code text-xs text-[rgba(238,245,241,0.65)] tabular-nums">{data.checkId}</span>
++      </div>
++
++      <dl className="mt-4 space-y-3 font-mono-code text-xs sm:text-sm tabular-nums">
++        {rows.map(([k, v, accent]) => (
++          <div key={k} className="flex justify-between gap-4">
++            <dt className="text-[rgba(238,245,241,0.6)] shrink-0">{k}</dt>
++            <dd className={`text-right m-0 break-all ${accent ? "text-[#7FE0B4]" : "text-[#EEF5F1]"}`}>{v}</dd>
++          </div>
++        ))}
++      </dl>
++
++      <div className="mt-6 pt-4 border-t border-[rgba(238,245,241,0.16)] flex flex-wrap gap-3">
++        <button
++          type="button"
++          onClick={handleCopy}
++          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#F4F1EA] text-[#0E1B17] text-sm font-medium border-0 cursor-pointer hover:bg-white transition-colors"
++        >
++          {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
++          <span>{copied ? "Copied" : "Copy receipt"}</span>
++        </button>
++        <button
++          type="button"
++          onClick={handleShare}
++          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-transparent text-[#EEF5F1] text-sm font-medium border border-[rgba(238,245,241,0.28)] cursor-pointer hover:border-[#7FE0B4] transition-colors"
++        >
++          {shared ? <Check className="w-4 h-4 text-[#7FE0B4]" /> : <Share2 className="w-4 h-4" />}
++          <span>{shared ? "Link copied" : "Share result"}</span>
++        </button>
++      </div>
++    </aside>
++  );
++}
+diff --git a/components/shared/BrandMark.tsx b/components/shared/BrandMark.tsx
+new file mode 100644
+index 0000000..95de878
+--- /dev/null
++++ b/components/shared/BrandMark.tsx
+@@ -0,0 +1,26 @@
++interface BrandMarkProps {
++  className?: string;
++  size?: number | string;
++}
++
++export function BrandMark({ className = "", size }: BrandMarkProps) {
++  return (
++    <svg viewBox="0 0 32 32" width={size} height={size} fill="none" aria-hidden="true" className={className}>
++      <rect x="2" y="2" width="28" height="28" rx="6" stroke="var(--ink)" strokeWidth="2" />
++      <path
++        d="M16 7.5L22.5 10.2V15.8C22.5 19.9 19.7 23.4 16 24.7C12.3 23.4 9.5 19.9 9.5 15.8V10.2L16 7.5Z"
++        stroke="var(--ink)"
++        strokeWidth="2"
++        strokeLinejoin="round"
++      />
++      <path
++        d="M13 16L15.1 18.1L19.2 14"
++        stroke="var(--ink)"
++        strokeWidth="2"
++        strokeLinecap="round"
++        strokeLinejoin="round"
++      />
++      <circle cx="16" cy="7.5" r="2.6" fill="var(--mint)" />
++    </svg>
++  );
++}
+diff --git a/components/shared/Footer.tsx b/components/shared/Footer.tsx
+new file mode 100644
+index 0000000..892d9b6
+--- /dev/null
++++ b/components/shared/Footer.tsx
+@@ -0,0 +1,45 @@
++import Link from "next/link";
++import { getStore } from "@/lib/store";
++import { NON_AFFILIATION_NOTICE, shortDate } from "@/lib/site";
++
++export function Footer() {
++  const { meta } = getStore();
++  const copied = shortDate(meta.fetchedAt);
++
++  return (
++    <footer className="bg-[var(--surface)] border-t border-[var(--border)] text-[var(--text)] px-5 md:px-11 py-10">
++      <div className="max-w-[1200px] mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-6">
++        <div className="space-y-1.5 max-w-[70ch]">
++          <p className="text-sm font-medium text-[var(--text)] m-0">
++            RxVerify checks a pack&apos;s details against the register. It does not test the medicine itself, and a
++            match doesn&apos;t prove a pack is genuine.
++          </p>
++          <p className="text-sm text-[var(--text-muted)] m-0">{NON_AFFILIATION_NOTICE}</p>
++          <p className="font-mono-code text-xs text-[var(--text-muted)] m-0 pt-1">
++            {meta.count > 0
++              ? `register: ${meta.count.toLocaleString("en-NG")} products from the NAFDAC Greenbook${copied ? `, copied ${copied}` : ""}`
++              : "register: not loaded"}
++          </p>
++        </div>
++
++        <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-6 text-sm">
++          <Link href="/" className="text-[var(--text)] hover:text-[var(--brand)] no-underline whitespace-nowrap py-2">
++            Verify
++          </Link>
++          <Link
++            href="/check"
++            className="text-[var(--text)] hover:text-[var(--brand)] no-underline whitespace-nowrap py-2"
++          >
++            Scan a pack
++          </Link>
++          <Link
++            href="/#how-it-works"
++            className="text-[var(--text)] hover:text-[var(--brand)] no-underline whitespace-nowrap py-2"
++          >
++            How it works
++          </Link>
++        </nav>
++      </div>
++    </footer>
++  );
++}
+diff --git a/components/shared/SubpageHeader.tsx b/components/shared/SubpageHeader.tsx
+new file mode 100644
+index 0000000..fa62161
+--- /dev/null
++++ b/components/shared/SubpageHeader.tsx
+@@ -0,0 +1,67 @@
++import Link from "next/link";
++
++export function SubpageHeader({ active }: { active?: "check" }) {
++  return (
++    <header className="bg-[var(--surface)] border-b border-[var(--border)] px-5 md:px-11">
++      <div className="max-w-[1200px] mx-auto h-16 flex items-center justify-between gap-6">
++        <Link
++          href="/"
++          aria-label="RxVerify home"
++          className="inline-flex items-center gap-2.5 no-underline text-[var(--text)] whitespace-nowrap shrink-0"
++        >
++          <svg viewBox="0 0 32 32" width="28" height="28" fill="none" aria-hidden="true">
++            <rect x="2" y="2" width="28" height="28" rx="6" stroke="#0E1B17" strokeWidth="2" />
++            <path
++              d="M16 7.5L22.5 10.2V15.8C22.5 19.9 19.7 23.4 16 24.7C12.3 23.4 9.5 19.9 9.5 15.8V10.2L16 7.5Z"
++              stroke="#0E1B17"
++              strokeWidth="2"
++              strokeLinejoin="round"
++            />
++            <path
++              d="M13 16L15.1 18.1L19.2 14"
++              stroke="#0B6B4E"
++              strokeWidth="2"
++              strokeLinecap="round"
++              strokeLinejoin="round"
++            />
++            <circle cx="16" cy="7.5" r="2.6" fill="#0B6B4E" />
++          </svg>
++          <span className="font-mono-code text-lg font-medium tracking-tight">RxVerify</span>
++        </Link>
++
++        <nav aria-label="Primary" className="hidden sm:flex items-center gap-6 text-sm font-medium">
++          <Link
++            href="/"
++            className="text-[var(--text-muted)] hover:text-[var(--text)] no-underline whitespace-nowrap py-2"
++          >
++            Verify
++          </Link>
++          <Link
++            href="/check"
++            aria-current={active === "check" ? "page" : undefined}
++            className={`no-underline whitespace-nowrap py-2 ${
++              active === "check"
++                ? "text-[var(--brand)] font-semibold"
++                : "text-[var(--text-muted)] hover:text-[var(--text)]"
++            }`}
++          >
++            Scan a pack
++          </Link>
++          <Link
++            href="/#how-it-works"
++            className="text-[var(--text-muted)] hover:text-[var(--text)] no-underline whitespace-nowrap py-2"
++          >
++            How it works
++          </Link>
++        </nav>
++
++        <Link
++          href="/"
++          className="inline-flex items-center justify-center px-4 py-2 min-h-[44px] rounded-lg bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-white text-sm font-medium no-underline whitespace-nowrap shrink-0 transition-colors"
++        >
++          Check another
++        </Link>
++      </div>
++    </header>
++  );
++}
+diff --git a/lib/site.ts b/lib/site.ts
+new file mode 100644
+index 0000000..fcfbbe6
+--- /dev/null
++++ b/lib/site.ts
+@@ -0,0 +1,26 @@
++export const NON_AFFILIATION_NOTICE = "RxVerify is an independent tool and is not affiliated with NAFDAC.";
++
++/** "2026-12-14T12:58:37Z" -> "14 Dec 2026" */
++export function shortDate(iso: string | null | undefined): string | null {
++  if (!iso) return null;
++  const d = new Date(iso);
++  if (Number.isNaN(d.getTime())) return null;
++  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Lagos" });
++}
++
++/** Build the result URL for a check, carrying any pack details so the result can be shared or reloaded. */
++export function resultHref(details: {
++  nrn: string;
++  productName?: string | null;
++  manufacturer?: string | null;
++  expiry?: string | null;
++  batchNumber?: string | null;
++}): string {
++  const params = new URLSearchParams();
++  if (details.productName?.trim()) params.set("name", details.productName.trim());
++  if (details.manufacturer?.trim()) params.set("maker", details.manufacturer.trim());
++  if (details.expiry?.trim()) params.set("exp", details.expiry.trim());
++  if (details.batchNumber?.trim()) params.set("batch", details.batchNumber.trim());
++  const qs = params.toString();
++  return `/result/${encodeURIComponent(details.nrn.trim().toUpperCase())}${qs ? `?${qs}` : ""}`;
++}
+diff --git a/package-lock.json b/package-lock.json
+index 9926921..449113b 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -8,7 +8,10 @@
+       "name": "rxverify",
+       "version": "0.1.0",
+       "dependencies": {
+-        "@fontsource/atkinson-hyperlegible": "^5.3.1",
++        "@fontsource/ibm-plex-mono": "^5.3.2",
++        "@fontsource/ibm-plex-sans": "^5.3.1",
++        "lucide-react": "^1.91.0",
++        "motion": "^15.0.2",
+         "next": "^15.5.29",
+         "react": "^19.3.1",
+         "react-dom": "^19.3.1"
+@@ -30,7 +33,7 @@
+         "vitest": "^5.1.2"
+       },
+       "engines": {
+-        "node": ">=22"
++        "node": ">=20"
+       }
+     },
+     "node_modules/@alloc/quick-lru": {
+@@ -642,10 +645,19 @@
+         "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
+       }
+     },
+-    "node_modules/@fontsource/atkinson-hyperlegible": {
++    "node_modules/@fontsource/ibm-plex-mono": {
++      "version": "5.3.2",
++      "resolved": "https://registry.npmjs.org/@fontsource/ibm-plex-mono/-/ibm-plex-mono-5.3.2.tgz",
++      "integrity": "sha512-FTiS2Eikv25AeMo5qslJhEAV4VWzREQE37VzgXCd3ekccNCGaegEhJdj+rPTvAIxNbshImF1GzOcLFQR9d6T/w==",
++      "license": "OFL-1.1",
++      "funding": {
++        "url": "https://github.com/sponsors/ayuhito"
++      }
++    },
++    "node_modules/@fontsource/ibm-plex-sans": {
+       "version": "5.3.1",
+-      "resolved": "https://registry.npmjs.org/@fontsource/atkinson-hyperlegible/-/atkinson-hyperlegible-5.3.1.tgz",
+-      "integrity": "sha512-esxZKkqE3WrZbMCaOnuFD4wJQZAfB53M2q9KRgAKrE1lQl6ZOyLwfK7sl6Jw/ZWwRnCOF65SY4NksVCAhRXA9Q==",
++      "resolved": "https://registry.npmjs.org/@fontsource/ibm-plex-sans/-/ibm-plex-sans-5.3.1.tgz",
++      "integrity": "sha512-hoPG0UApEs3Ih291ylTaf0nRsX8XJOC6xixDJrjyycEUtsNaEG7u4d2YSljBtxfeMtyBJYITGZXq2ssa1J4nQA==",
+       "license": "OFL-1.1",
+       "funding": {
+         "url": "https://github.com/sponsors/ayuhito"
+@@ -2187,7 +2199,7 @@
+       "version": "19.3.3",
+       "resolved": "https://registry.npmjs.org/@types/react/-/react-19.3.3.tgz",
+       "integrity": "sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog==",
+-      "dev": true,
++      "devOptional": true,
+       "license": "MIT",
+       "dependencies": {
+         "csstype": "^3.2.2"
+@@ -3310,7 +3322,7 @@
+       "version": "3.2.4",
+       "resolved": "https://registry.npmjs.org/csstype/-/csstype-3.2.4.tgz",
+       "integrity": "sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==",
+-      "dev": true,
++      "devOptional": true,
+       "license": "MIT"
+     },
+     "node_modules/csv-parse": {
+@@ -4349,6 +4361,32 @@
+         "url": "https://github.com/sponsors/ljharb"
+       }
+     },
++    "node_modules/framer-motion": {
++      "version": "15.0.2",
++      "resolved": "https://registry.npmjs.org/framer-motion/-/framer-motion-15.0.2.tgz",
++      "integrity": "sha512-/yY8W6Fkgno4UreORp3I/DzVa2IBCjMWEZ4/c0QdYApKpsBaVY1eRRVbLMh1DviJsZvl/hCDCkrjMGXec2dgsw==",
++      "license": "MIT",
++      "dependencies": {
++        "motion-dom": "15.0.2",
++        "motion-utils": "15.0.0"
++      },
++      "peerDependencies": {
++        "react": "^18.0.0 || ^19.0.0",
++        "react-dom": "^18.0.0 || ^19.0.0",
++        "remix": "^3.1.0"
++      },
++      "peerDependenciesMeta": {
++        "react": {
++          "optional": true
++        },
++        "react-dom": {
++          "optional": true
++        },
++        "remix": {
++          "optional": true
++        }
++      }
++    },
+     "node_modules/fsevents": {
+       "version": "2.3.3",
+       "resolved": "https://registry.npmjs.org/fsevents/-/fsevents-2.3.3.tgz",
+@@ -5578,6 +5616,21 @@
+         "loose-envify": "cli.js"
+       }
+     },
++    "node_modules/lucide-react": {
++      "version": "1.91.0",
++      "resolved": "https://registry.npmjs.org/lucide-react/-/lucide-react-1.91.0.tgz",
++      "integrity": "sha512-v8ouIvdloBZ/EMVvyCNvQ9wipkMRlo0XKEotm8cQdquuZOwfhUdh8WFSdCJpejPrFGC6Pjv2PbFajRVH8oZ7Ug==",
++      "license": "ISC",
++      "peerDependencies": {
++        "@types/react": "*",
++        "react": "^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0"
++      },
++      "peerDependenciesMeta": {
++        "@types/react": {
++          "optional": true
++        }
++      }
++    },
+     "node_modules/magic-string": {
+       "version": "1.4.5",
+       "resolved": "https://registry.npmjs.org/magic-string/-/magic-string-1.4.5.tgz",
+@@ -5658,6 +5711,46 @@
+         "url": "https://github.com/sponsors/ljharb"
+       }
+     },
++    "node_modules/motion": {
++      "version": "15.0.2",
++      "resolved": "https://registry.npmjs.org/motion/-/motion-15.0.2.tgz",
++      "integrity": "sha512-rMvRwalAK0f36b/6QJKeGQIPTJrkqt54+Nf2bXsxouavWMt7T+bRvWe7k43do1S+GXYWINNHkOuAUGRNXF5fhg==",
++      "license": "MIT",
++      "dependencies": {
++        "framer-motion": "15.0.2"
++      },
++      "peerDependencies": {
++        "react": "^18.0.0 || ^19.0.0",
++        "react-dom": "^18.0.0 || ^19.0.0",
++        "remix": "^3.1.0"
++      },
++      "peerDependenciesMeta": {
++        "react": {
++          "optional": true
++        },
++        "react-dom": {
++          "optional": true
++        },
++        "remix": {
++          "optional": true
++        }
++      }
++    },
++    "node_modules/motion-dom": {
++      "version": "15.0.2",
++      "resolved": "https://registry.npmjs.org/motion-dom/-/motion-dom-15.0.2.tgz",
++      "integrity": "sha512-fFpgpfgrANJ7Xp+MY7USe//PCHPXMsWOq7udKFP0qhNLsv8+r/vTm3qTMQZL5NWKNtxBltDUNvIA2UZMFCql9g==",
++      "license": "MIT",
++      "dependencies": {
++        "motion-utils": "15.0.0"
++      }
++    },
++    "node_modules/motion-utils": {
++      "version": "15.0.0",
++      "resolved": "https://registry.npmjs.org/motion-utils/-/motion-utils-15.0.0.tgz",
++      "integrity": "sha512-n1UOgSR8ec3XouH9/QG9JCPYgnzzETEAYtbb1CzMHgm2n2hz+udAY30PzyecDOsSBd8Mh7ZdOq3VwyqQieAnFg==",
++      "license": "MIT"
++    },
+     "node_modules/ms": {
+       "version": "2.1.3",
+       "resolved": "https://registry.npmjs.org/ms/-/ms-2.1.3.tgz",
+diff --git a/package.json b/package.json
+index 99a1af5..1fa168c 100644
+--- a/package.json
++++ b/package.json
+@@ -15,7 +15,10 @@
+     "typecheck": "tsc --noEmit"
+   },
+   "dependencies": {
+-    "@fontsource/atkinson-hyperlegible": "^5.3.1",
++    "@fontsource/ibm-plex-mono": "^5.3.2",
++    "@fontsource/ibm-plex-sans": "^5.3.1",
++    "lucide-react": "^1.91.0",
++    "motion": "^15.0.2",
+     "next": "^15.5.29",
+     "react": "^19.3.1",
+     "react-dom": "^19.3.1"
+diff --git a/vercel.json b/vercel.json
+new file mode 100644
+index 0000000..a667db8
+--- /dev/null
++++ b/vercel.json
+@@ -0,0 +1,4 @@
++{
++  "$schema": "https://openapi.vercel.sh/vercel.json",
++  "framework": "nextjs"
++}
